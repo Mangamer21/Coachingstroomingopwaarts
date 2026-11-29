@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { hasAdminSession } from '../../lib/admin-session';
-import { isSiteContent, maxServices, readSiteContent } from '../../lib/site-content';
+import { isSiteContent, maxServices, readSiteContent, readSiteContentSnapshot, saveSiteContentWithHistory } from '../../lib/site-content';
 
 export const prerender = false;
 
@@ -43,27 +43,33 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
 	}
 
 	try {
-		const current = await readSiteContent(DB);
-		if (!current) return Response.json({ error: 'Website-inhoud is nog niet ingesteld.' }, { status: 503 });
+		const snapshot = await readSiteContentSnapshot(DB);
+		if (!snapshot) return Response.json({ error: 'Website-inhoud is nog niet ingesteld.' }, { status: 503 });
+		const current = snapshot.content;
 
 		let updated: unknown;
+		let historySection: string;
 		switch (body.section) {
 			case 'contact':
+				historySection = 'contact';
 				if (!isRecord(body.value)) {
 					return Response.json({ error: 'Ongeldige contactwijziging.' }, { status: 400 });
 				}
 				updated = { ...current, contact: { ...current.contact, ...body.value } };
 				break;
 			case 'photos':
+				historySection = 'photos';
 				if (!isRecord(body.value)) {
 					return Response.json({ error: 'Ongeldige fotowijziging.' }, { status: 400 });
 				}
 				updated = { ...current, photos: { ...current.photos, ...body.value } };
 				break;
 			case 'reviews':
+				historySection = 'reviews';
 				updated = { ...current, reviews: body.value };
 				break;
 			case 'review':
+				historySection = 'reviews';
 				if (
 					!isRecord(body.value)
 					|| typeof body.value.index !== 'number'
@@ -92,6 +98,7 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
 				}
 				break;
 			case 'service':
+				historySection = 'services';
 				if (!isRecord(body.value)) {
 					return Response.json({ error: 'Ongeldige dienst.' }, { status: 400 });
 				}
@@ -165,12 +172,14 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
 			return Response.json({ error: 'Controleer de ingevulde velden.' }, { status: 400 });
 		}
 
-		const result = await DB.prepare(
-			'UPDATE site_content SET document = ? WHERE id = 1',
-		).bind(JSON.stringify(updated)).run();
-		if (result.meta.changes !== 1) {
-			console.error('Unable to update website content: expected one site_content row', result.meta);
-			return Response.json({ error: 'Website-inhoud kon niet worden opgeslagen. Vernieuw de pagina en probeer opnieuw.' }, { status: 503 });
+		const saved = await saveSiteContentWithHistory(
+			DB,
+			snapshot.document,
+			updated,
+			historySection,
+		);
+		if (!saved) {
+			return Response.json({ error: 'De website is ondertussen gewijzigd. Vernieuw de pagina en probeer opnieuw.' }, { status: 409 });
 		}
 		return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
 	} catch (error) {
