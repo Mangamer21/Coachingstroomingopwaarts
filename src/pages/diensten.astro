@@ -33,6 +33,7 @@ import Footer from '../components/Footer.astro';
 		<div class="teaching-strip">
 			<img
 				src="/photo-luca-teaching.png"
+				data-cms-photo="teaching"
 				alt="Gian Luca Bosmans geeft zwemles"
 				class="strip-photo"
 				loading="lazy"
@@ -65,8 +66,8 @@ import Footer from '../components/Footer.astro';
 						</div>
 						<div class="detail-content">
 							<span class="section-label" style="text-align:left">Voor kinderen</span>
-							<h2>Zwemles voor kinderen</h2>
-							<p>
+							<h2 data-cms-service="children:title">Zwemles voor kinderen</h2>
+							<p data-cms-service="children:description">
 								Leer jouw kind veilig en zelfverzekerd zwemmen in een warme, speelse omgeving.
 								Van de eerste plons tot het behalen van zwemdiploma's, ik begeleid elk kind
 								op zijn of haar eigen tempo.
@@ -107,8 +108,8 @@ import Footer from '../components/Footer.astro';
 					<div class="detail-grid reverse">
 						<div class="detail-content">
 							<span class="section-label" style="text-align:left">Voor volwassenen</span>
-							<h2>Zwemles voor volwassenen</h2>
-							<p>
+							<h2 data-cms-service="adults:title">Zwemles voor volwassenen</h2>
+							<p data-cms-service="adults:description">
 								Nooit te laat om te leren zwemmen! Of je nu angstig bent voor water, nooit
 								de kans hebt gehad om te leren, of gewoon beter wil worden – ik help je
 								verder in een veilige, niet-oordelende omgeving.
@@ -154,8 +155,8 @@ import Footer from '../components/Footer.astro';
 						</div>
 						<div class="detail-content">
 							<span class="section-label" style="text-align:left">Voor sportievelingen</span>
-							<h2>Techniektraining</h2>
-							<p>
+							<h2 data-cms-service="technique:title">Techniektraining</h2>
+							<p data-cms-service="technique:description">
 								Al goed zwemmen maar wil je je slagen, draaien en push-offs verbeteren?
 								In mijn techniektraining analyseer ik jouw zwemslagen en werk ik gericht
 								aan je zwakke punten.
@@ -193,8 +194,8 @@ import Footer from '../components/Footer.astro';
 					<div class="pricing-cards">
 						<div class="pricing-card card">
 							<div class="pricing-top">
-								<h3>Privéles</h3>
-								<div class="price">Op aanvraag</div>
+								<h3 data-cms-service="children:title">Zwemles kinderen</h3>
+									<div class="price" data-cms-service="children:price">Op aanvraag</div>
 							</div>
 							<ul class="pricing-features">
 								<li>✓ Persoonlijke begeleiding</li>
@@ -206,8 +207,21 @@ import Footer from '../components/Footer.astro';
 						</div>
 						<div class="pricing-card card">
 							<div class="pricing-top">
-								<h3>Techniektraining</h3>
-								<div class="price">Op aanvraag</div>
+								<h3 data-cms-service="adults:title">Zwemles volwassenen</h3>
+								<div class="price" data-cms-service="adults:price">Op aanvraag</div>
+							</div>
+							<ul class="pricing-features">
+								<li>✓ Persoonlijke begeleiding</li>
+								<li>✓ Jouw tempo</li>
+								<li>✓ Flexibele planning</li>
+								<li>✓ Op afspraak</li>
+							</ul>
+							<a href="/contact" class="btn btn-primary">Contacteer mij</a>
+						</div>
+						<div class="pricing-card card">
+							<div class="pricing-top">
+								<h3 data-cms-service="technique:title">Techniektraining</h3>
+								<div class="price" data-cms-service="technique:price">Op aanvraag</div>
 							</div>
 							<ul class="pricing-features">
 								<li>✓ Video-analyse</li>
@@ -347,7 +361,7 @@ import Footer from '../components/Footer.astro';
 	/* Pricing */
 	.pricing-cards {
 		display: grid;
-		grid-template-columns: repeat(2, 1fr);
+		grid-template-columns: repeat(3, 1fr);
 		gap: 1.5rem;
 		margin-top: 1.5rem;
 	}

@@ -30,7 +30,7 @@ import { SITE_TITLE } from '../consts';
 			<!-- Dev banner -->
 			<div class="dev-banner">
 				<span class="dev-dot"></span>
-				<span>Website in ontwikkeling &mdash; beperkte toegang</span>
+				<span>Beveiligde beheeromgeving</span>
 			</div>
 
 			<div class="login-card">
@@ -102,15 +102,6 @@ import { SITE_TITLE } from '../consts';
 </html>
 
 <script>
-	// NOTE: This is a development-only gate. Credentials are intentionally
-	// stored client-side because there is no sensitive data to protect at
-	// this stage. Replace with server-side auth before going to production.
-
-	// If already logged in this session, skip the login page
-	if (sessionStorage.getItem('dev_auth') === '1') {
-		window.location.replace('/');
-	}
-
 	const form     = document.getElementById('loginForm')   as HTMLFormElement;
 	const errMsg   = document.getElementById('errorMsg')    as HTMLElement;
 	const btn      = document.getElementById('submitBtn')   as HTMLButtonElement;
@@ -124,7 +115,6 @@ import { SITE_TITLE } from '../consts';
 		togglePw.setAttribute('aria-pressed', String(show));
 	});
 
-	// Form submit
 	form.addEventListener('submit', async (e) => {
 		e.preventDefault();
 		errMsg.textContent = '';
@@ -133,19 +123,22 @@ import { SITE_TITLE } from '../consts';
 
 		const username = (document.getElementById('username') as HTMLInputElement).value.trim();
 		const password = pwField.value;
-
-		if (username === 'Admin' && password === 'Admin1234') {
-			sessionStorage.setItem('dev_auth', '1');
+		try {
+			const response = await fetch('/api/auth/login', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ username, password }),
+			});
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.error ?? 'Inloggen is mislukt.');
 			btn.classList.remove('loading');
 			btn.classList.add('success');
 			(btn.querySelector('.btn-text') as HTMLElement).textContent = '✓ Ingelogd!';
-			await new Promise(r => setTimeout(r, 600));
-			window.location.replace('/');
-		} else {
+			window.location.replace('/admin');
+		} catch (error) {
 			btn.classList.remove('loading');
 			btn.disabled = false;
-			errMsg.textContent = '❌ Ongeldige gebruikersnaam of wachtwoord.';
-			// Shake animation on the card
+			errMsg.textContent = error instanceof Error ? error.message : 'Inloggen is mislukt.';
 			const card = document.querySelector('.login-card') as HTMLElement;
 			card.classList.add('shake');
 			card.addEventListener('animationend', () => card.classList.remove('shake'), { once: true });

@@ -62,3 +62,36 @@ Check out [our documentation](https://docs.astro.build) or jump into our [Discor
 ## Credit
 
 This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+
+## Websitebeheer
+
+De beheeromgeving staat op `/login` en `/admin`. Beheerders kunnen daar contactgegevens, diensten en tarieven, reviews en de foto-adressen aanpassen. Foto's kunnen verwijzen naar een bestaande afbeelding in `public/` (bijvoorbeeld `/mijn-foto.jpg`) of naar een HTTPS-afbeelding; het uploaden van bestanden is niet ingeschakeld.
+
+De inhoud wordt voor alle bezoekers opgeslagen in Cloudflare D1. Maak voor productie een database en vervang in `wrangler.json` de voorbeeldwaarde `database_id` door de ID die Wrangler teruggeeft:
+
+```sh
+npx wrangler d1 create coachingstroomopwaarts-content
+```
+
+Voer daarna de migratie uit en stel beheerdersgegevens in als Cloudflare Worker-secrets:
+
+```sh
+npx wrangler d1 migrations apply coachingstroomopwaarts-content --remote
+npx wrangler secret put ADMIN_USERNAME
+npx wrangler secret put ADMIN_PASSWORD
+npx wrangler secret put ADMIN_SESSION_SECRET
+npm run build && npm run deploy
+```
+
+Gebruik een uniek, sterk wachtwoord voor `ADMIN_PASSWORD` en een aparte lange, willekeurige waarde voor `ADMIN_SESSION_SECRET`. Voor lokale ontwikkeling maak je `.dev.vars` met deze drie variabelen, voer je `npx wrangler d1 migrations apply coachingstroomopwaarts-content --local` uit en start je `npm run dev`.
+
+### Deployen zonder terminal
+
+Na het samenvoegen van de workflow naar `main` kun je deployen vanaf de GitHub-website:
+
+1. Maak in Cloudflare onder **Storage & databases → D1 SQL Database** een database met de naam `coachingstroomopwaarts-content`. Bewaar de database-ID en account-ID.
+2. Maak in Cloudflare onder **My Profile → API Tokens** een token met **Account → Workers Scripts → Edit**, **Account → D1 → Edit** en **Account → Account Settings → Read**.
+3. Open in GitHub **Settings → Secrets and variables → Actions**. Voeg als repository variables `CLOUDFLARE_ACCOUNT_ID` en `CLOUDFLARE_D1_DATABASE_ID` toe. Voeg als repository secrets `CLOUDFLARE_API_TOKEN`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` en `ADMIN_SESSION_SECRET` toe.
+4. Open **Actions → Deploy to Cloudflare → Run workflow**.
+
+De workflow voert de D1-migratie uit, bouwt en publiceert de website en stelt daarna de admin-inloggegevens in. Deel API-tokens of wachtwoorden niet in issues, pull requests of chat.

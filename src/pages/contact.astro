@@ -76,9 +76,9 @@ import Footer from '../components/Footer.astro';
 									<label for="dienst">Welke dienst interesseert je?</label>
 									<select id="dienst" name="dienst">
 										<option value="">— Maak een keuze —</option>
-										<option value="zwemles-kinderen">Zwemles voor kinderen</option>
-										<option value="zwemles-volwassenen">Zwemles voor volwassenen</option>
-										<option value="techniek">Techniektraining</option>
+										<option value="zwemles-kinderen" data-cms-service-option="children">Zwemles voor kinderen</option>
+										<option value="zwemles-volwassenen" data-cms-service-option="adults">Zwemles voor volwassenen</option>
+										<option value="techniek" data-cms-service-option="technique">Techniektraining</option>
 										<option value="bijles">Zwembijles</option>
 										<option value="andere">Andere / nog niet zeker</option>
 									</select>
@@ -102,6 +102,7 @@ import Footer from '../components/Footer.astro';
 							<div class="profile-card card fade-in">
 								<img
 									src="/photo-luca-standing.png"
+									data-cms-photo="standing"
 									alt="Gian Luca Bosmans"
 									class="profile-photo"
 									width="120"
@@ -125,7 +126,7 @@ import Footer from '../components/Footer.astro';
 										</div>
 										<div>
 											<span>E-mail</span>
-											<a href="mailto:coachingstroomopwaarts@gmail.com">coachingstroomopwaarts@gmail.com</a>
+											<a href="mailto:coachingstroomopwaarts@gmail.com" data-cms-contact="email">coachingstroomopwaarts@gmail.com</a>
 										</div>
 									</li>
 									<li>
@@ -134,7 +135,7 @@ import Footer from '../components/Footer.astro';
 										</div>
 										<div>
 											<span>Telefoon</span>
-											<a href="tel:+320478410496">+32 (0)478410496</a>
+											<a href="tel:+320478410496" data-cms-contact="phone">+32 (0)478410496</a>
 										</div>
 									</li>
 									<li>
@@ -143,7 +144,7 @@ import Footer from '../components/Footer.astro';
 										</div>
 										<div>
 											<span>Beschikbaarheid</span>
-											<strong>Ma–Za, 8:00–19:00</strong>
+											<strong data-cms-contact="availability">Ma–Za, 8:00–19:00</strong>
 										</div>
 									</li>
 								</ul>
@@ -177,7 +178,8 @@ btn.innerHTML = '<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="curre
 
 try {
 const data = new FormData(form);
-const res = await fetch('https://formsubmit.co/ajax/coachingstroomopwaarts@gmail.com', {
+const recipient = form.dataset.recipient ?? 'coachingstroomopwaarts@gmail.com';
+const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipient)}`, {
 method: 'POST',
 headers: { 'Accept': 'application/json' },
 body: data,

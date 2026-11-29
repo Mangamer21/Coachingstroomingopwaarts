@@ -1,0 +1,251 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE } from '../consts';
+---
+
+<!doctype html>
+<html lang="nl">
+	<head>
+		<BaseHead title={`Beheer – ${SITE_TITLE}`} description="Beheer de inhoud van Coaching Stroomingopwaarts." />
+	</head>
+	<body>
+		<Header />
+		<main class="admin-page section">
+			<div class="container">
+				<div class="admin-heading">
+					<div>
+						<span class="section-label">Beheeromgeving</span>
+						<h1>Website aanpassen</h1>
+						<p>Wijzig de informatie hieronder. Je aanpassingen zijn na opslaan zichtbaar op de website.</p>
+					</div>
+					<button type="button" class="btn btn-outline" id="logout-button">Uitloggen</button>
+				</div>
+
+				<div id="admin-status" class="admin-status" role="status" aria-live="polite"></div>
+				<form id="content-form" class="admin-form">
+					<section class="admin-card card">
+						<h2>Contactgegevens</h2>
+						<div class="admin-fields">
+							<label>E-mailadres<input type="email" name="email" required maxlength="254" /></label>
+							<label>Telefoonnummer<input type="text" name="phone" required maxlength="40" /></label>
+							<label>Beschikbaarheid<input type="text" name="availability" required maxlength="120" /></label>
+						</div>
+					</section>
+
+					<section class="admin-card card">
+						<h2>Diensten en prijzen</h2>
+						<p class="admin-hint">Pas de naam, korte omschrijving en prijs van elk aanbod aan.</p>
+						<div class="service-edit-grid">
+							{[
+								['children', 'Zwemles kinderen'],
+								['adults', 'Zwemles volwassenen'],
+								['technique', 'Techniektraining'],
+							].map(([id, title]) => (
+								<fieldset class="service-edit" data-service-id={id}>
+									<legend>{title}</legend>
+									<label>Naam<input data-field="title" required maxlength="100" /></label>
+									<label>Omschrijving<textarea data-field="description" rows="3" required maxlength="1000"></textarea></label>
+									<label>Prijs<input data-field="price" required maxlength="80" placeholder="Bijv. € 35 per les" /></label>
+								</fieldset>
+							))}
+						</div>
+					</section>
+
+					<section class="admin-card card">
+						<h2>Foto's</h2>
+						<p class="admin-hint">Gebruik een afbeeldingsadres dat begint met https://, of een pad zoals /mijn-foto.jpg.</p>
+						<div class="admin-fields">
+							<label>Portretfoto-adres
+								<input type="text" name="standing" required maxlength="2048" />
+								<img class="photo-preview" id="standing-preview" src="/photo-luca-standing.png" alt="Voorbeeld portretfoto" />
+							</label>
+							<label>Lesfoto-adres
+								<input type="text" name="teaching" required maxlength="2048" />
+								<img class="photo-preview" id="teaching-preview" src="/photo-luca-teaching.png" alt="Voorbeeld lesfoto" />
+							</label>
+						</div>
+					</section>
+
+					<section class="admin-card card">
+						<div class="admin-section-heading">
+							<div>
+								<h2>Ervaringen / reviews</h2>
+								<p class="admin-hint">Voeg reviews toe of verwijder ze. Maximaal 20 reviews.</p>
+							</div>
+							<button type="button" class="btn btn-outline" id="add-review">Review toevoegen</button>
+						</div>
+						<div id="review-list" class="review-edit-list"></div>
+					</section>
+
+					<div class="admin-save-row">
+						<button type="submit" class="btn btn-primary" id="save-button">Wijzigingen opslaan</button>
+					</div>
+				</form>
+			</div>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<script>
+	import type { SiteContent } from '../lib/site-content';
+
+	const form = document.querySelector<HTMLFormElement>('#content-form')!;
+	const status = document.querySelector<HTMLElement>('#admin-status')!;
+	const reviewList = document.querySelector<HTMLElement>('#review-list')!;
+	const saveButton = document.querySelector<HTMLButtonElement>('#save-button')!;
+
+	function addReview(review = { name: '', subtitle: '', text: '', rating: 5 }): void {
+		const card = document.createElement('fieldset');
+		card.className = 'review-edit';
+		card.innerHTML = `
+			<legend>Review</legend>
+			<div class="admin-fields">
+				<label>Naam<input data-field="name" required maxlength="80"></label>
+				<label>Wie / relatie<input data-field="subtitle" required maxlength="120"></label>
+				<label>Beoordeling (1–5)<input data-field="rating" type="number" min="1" max="5" required></label>
+				<label class="review-text-field">Tekst<textarea data-field="text" rows="3" required maxlength="500"></textarea></label>
+			</div>
+			<button type="button" class="remove-review">Verwijder review</button>
+		`;
+		for (const key of ['name', 'subtitle', 'text', 'rating'] as const) {
+			const input = card.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-field="${key}"]`)!;
+			input.value = String(review[key]);
+		}
+		card.querySelector('button')!.addEventListener('click', () => card.remove());
+		reviewList.append(card);
+	}
+
+	async function loadContent(): Promise<void> {
+		const session = await fetch('/api/auth/session');
+		if (!session.ok || !(await session.json()).authenticated) {
+			location.replace('/login');
+			return;
+		}
+
+		const response = await fetch('/api/content');
+		if (!response.ok) {
+			const result = await response.json();
+			throw new Error(result.error ?? 'Website-inhoud kon niet worden geladen.');
+		}
+		const content = await response.json() as SiteContent;
+		for (const [name, value] of Object.entries({
+			email: content.contact.email,
+			phone: content.contact.phone,
+			availability: content.contact.availability,
+			standing: content.photos.standing,
+			teaching: content.photos.teaching,
+		})) {
+			(form.elements.namedItem(name) as HTMLInputElement).value = value;
+			if (name === 'standing' || name === 'teaching') {
+				document.querySelector<HTMLImageElement>(`#${name}-preview`)!.src = value;
+			}
+		}
+		for (const service of content.services) {
+			const section = form.querySelector<HTMLElement>(`[data-service-id="${service.id}"]`)!;
+			for (const key of ['title', 'description', 'price'] as const) {
+				section.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-field="${key}"]`)!.value = service[key];
+			}
+		}
+		reviewList.replaceChildren();
+		content.reviews.forEach(addReview);
+	}
+
+	for (const name of ['standing', 'teaching']) {
+		const input = form.elements.namedItem(name) as HTMLInputElement;
+		input.addEventListener('input', () => {
+			document.querySelector<HTMLImageElement>(`#${name}-preview`)!.src = input.value;
+		});
+	}
+
+	document.querySelector('#add-review')!.addEventListener('click', () => {
+		if (reviewList.children.length >= 20) {
+			status.textContent = 'Je kunt maximaal 20 reviews toevoegen.';
+			return;
+		}
+		addReview();
+	});
+
+	document.querySelector('#logout-button')!.addEventListener('click', async () => {
+		await fetch('/api/auth/logout', { method: 'POST' });
+		location.replace('/login');
+	});
+
+	form.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		status.textContent = '';
+		saveButton.disabled = true;
+		try {
+			const field = (name: string) => (form.elements.namedItem(name) as HTMLInputElement).value.trim();
+			const content: SiteContent = {
+				contact: { email: field('email'), phone: field('phone'), availability: field('availability') },
+				photos: { standing: field('standing'), teaching: field('teaching') },
+				services: Array.from(form.querySelectorAll<HTMLElement>('[data-service-id]')).map((section) => ({
+					id: section.dataset.serviceId as 'children' | 'adults' | 'technique',
+					title: section.querySelector<HTMLInputElement>('[data-field="title"]')!.value.trim(),
+					description: section.querySelector<HTMLTextAreaElement>('[data-field="description"]')!.value.trim(),
+					price: section.querySelector<HTMLInputElement>('[data-field="price"]')!.value.trim(),
+				})),
+				reviews: Array.from(reviewList.querySelectorAll<HTMLElement>('.review-edit')).map((review) => ({
+					name: review.querySelector<HTMLInputElement>('[data-field="name"]')!.value.trim(),
+					subtitle: review.querySelector<HTMLInputElement>('[data-field="subtitle"]')!.value.trim(),
+					text: review.querySelector<HTMLTextAreaElement>('[data-field="text"]')!.value.trim(),
+					rating: Number(review.querySelector<HTMLInputElement>('[data-field="rating"]')!.value),
+				})),
+			};
+			const response = await fetch('/api/content', {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(content),
+			});
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.error ?? 'Opslaan is mislukt.');
+			status.textContent = 'Opgeslagen. De wijzigingen zijn nu zichtbaar op de website.';
+			status.dataset.state = 'success';
+		} catch (error) {
+			status.textContent = error instanceof Error ? error.message : 'Opslaan is mislukt.';
+			status.dataset.state = 'error';
+		} finally {
+			saveButton.disabled = false;
+		}
+	});
+
+	loadContent().catch((error: unknown) => {
+		status.textContent = error instanceof Error ? error.message : 'Website-inhoud kon niet worden geladen.';
+		status.dataset.state = 'error';
+	});
+</script>
+
+<style>
+	.admin-page { min-height: 65vh; }
+	.admin-heading, .admin-section-heading, .admin-save-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+	.admin-heading { margin-bottom: 2rem; }
+	.admin-heading h1 { margin-bottom: 0.4rem; }
+	.admin-heading p, .admin-hint { color: var(--text-mid); margin: 0; }
+	.admin-form { display: grid; gap: 1.5rem; }
+	.admin-card { padding: clamp(1.25rem, 3vw, 2rem); }
+	.admin-card h2 { margin: 0 0 1rem; }
+	.admin-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+	.admin-fields label { display: grid; gap: 0.4rem; font-weight: 700; color: var(--text-mid); }
+	.admin-fields input, .admin-fields textarea { width: 100%; padding: 0.75rem; border: 1px solid var(--mist); border-radius: var(--radius-sm); font: inherit; color: var(--text-dark); }
+	.admin-fields input:focus, .admin-fields textarea:focus { outline: 2px solid var(--sky); border-color: var(--sky); }
+	.photo-preview { display: block; width: 100%; max-height: 180px; object-fit: cover; border-radius: var(--radius-sm); background: var(--off-white); }
+	.service-edit-grid, .review-edit-list { display: grid; gap: 1rem; margin-top: 1rem; }
+	.service-edit-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.service-edit, .review-edit { min-width: 0; padding: 1rem; border: 1px solid var(--mist); border-radius: var(--radius-sm); }
+	.service-edit legend, .review-edit legend { padding: 0 0.4rem; font-weight: 800; color: var(--ocean-deep); }
+	.review-text-field { grid-column: 1 / -1; }
+	.remove-review { margin-top: 0.75rem; color: #b42318; background: none; border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+	.admin-status { min-height: 1.5rem; margin-bottom: 1rem; font-weight: 700; }
+	.admin-status[data-state="success"] { color: #15803d; }
+	.admin-status[data-state="error"] { color: #b42318; }
+	.admin-save-row { justify-content: flex-end; }
+	@media (max-width: 680px) {
+		.admin-heading, .admin-section-heading { align-items: flex-start; flex-direction: column; }
+		.admin-fields { grid-template-columns: 1fr; }
+		.service-edit-grid { grid-template-columns: 1fr; }
+		.review-text-field { grid-column: auto; }
+	}
+</style>

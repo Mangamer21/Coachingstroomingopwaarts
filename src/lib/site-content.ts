@@ -1,0 +1,87 @@
+export interface ServiceContent {
+	id: 'children' | 'adults' | 'technique';
+	title: string;
+	description: string;
+	price: string;
+}
+
+export interface ReviewContent {
+	name: string;
+	subtitle: string;
+	text: string;
+	rating: number;
+}
+
+export interface SiteContent {
+	contact: {
+		email: string;
+		phone: string;
+		availability: string;
+	};
+	services: ServiceContent[];
+	photos: {
+		standing: string;
+		teaching: string;
+	};
+	reviews: ReviewContent[];
+}
+
+const serviceIds = ['children', 'adults', 'technique'] as const;
+const maxFieldLength = 1000;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isText(value: unknown, maxLength = maxFieldLength): value is string {
+	return typeof value === 'string' && value.trim().length > 0 && value.length <= maxLength;
+}
+
+function isImageSource(value: unknown): value is string {
+	if (!isText(value, 2048)) return false;
+	if (value.startsWith('/') && !value.startsWith('//')) return true;
+	try {
+		return new URL(value).protocol === 'https:';
+	} catch {
+		return false;
+	}
+}
+
+export function isSiteContent(value: unknown): value is SiteContent {
+	if (!isRecord(value) || !isRecord(value.contact) || !isRecord(value.photos)) return false;
+	if (!isText(value.contact.email, 254) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.contact.email)) return false;
+	if (!isText(value.contact.phone, 40) || !isText(value.contact.availability, 120)) return false;
+	if (!isImageSource(value.photos.standing) || !isImageSource(value.photos.teaching)) return false;
+	if (!Array.isArray(value.services) || value.services.length !== serviceIds.length) return false;
+	if (!Array.isArray(value.reviews) || value.reviews.length > 20) return false;
+
+	const services: unknown[] = value.services;
+	const servicesValid = serviceIds.every((id) => {
+		const service = services.find((item) => isRecord(item) && item.id === id);
+		return isRecord(service)
+			&& isText(service.title, 100)
+			&& isText(service.description)
+			&& isText(service.price, 80);
+	});
+
+	const reviewsValid = value.reviews.every((review: unknown) =>
+		isRecord(review)
+		&& isText(review.name, 80)
+		&& isText(review.subtitle, 120)
+		&& isText(review.text, 500)
+		&& typeof review.rating === 'number'
+		&& Number.isInteger(review.rating)
+		&& review.rating >= 1
+		&& review.rating <= 5,
+	);
+
+	return servicesValid && reviewsValid;
+}
+
+export async function readSiteContent(db: D1Database): Promise<SiteContent | null> {
+	const row = await db.prepare('SELECT document FROM site_content WHERE id = 1').first<{ document: string }>();
+	if (!row) return null;
+	const content: unknown = JSON.parse(row.document);
+	if (!isSiteContent(content)) throw new Error('Stored site content is invalid');
+	return content;
+}
