@@ -95,3 +95,5 @@ Na het samenvoegen van de workflow naar `main` kun je deployen vanaf de GitHub-w
 4. Open **Actions → Deploy to Cloudflare → Run workflow**.
 
 De workflow voert de D1-migratie uit, bouwt en publiceert de website en stelt daarna de admin-inloggegevens in. Deel API-tokens of wachtwoorden niet in issues, pull requests of chat.
+
+Als `/login` de melding **"Beheerderslogin is nog niet ingesteld"** toont, ontbreken een of meer runtime secrets op de productie-Worker. Open in Cloudflare **Workers & Pages → coachingstroomopwaarts → Settings → Variables and Secrets** en stel `ADMIN_USERNAME`, `ADMIN_PASSWORD` en `ADMIN_SESSION_SECRET` opnieuw in als secrets voor **Production**. Sla de wijzigingen op en probeer daarna opnieuw in te loggen.
