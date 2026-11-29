@@ -18,7 +18,7 @@ import { SITE_TITLE } from '../consts';
 					<div>
 						<span class="section-label">Beheeromgeving</span>
 						<h1>Website aanpassen</h1>
-						<p>Wijzig de informatie hieronder. Je aanpassingen zijn na opslaan zichtbaar op de website.</p>
+						<p>Pas alleen aan wat je wilt wijzigen. Sla elk onderdeel apart op.</p>
 					</div>
 					<button type="button" class="btn btn-outline" id="logout-button">Uitloggen</button>
 				</div>
@@ -32,6 +32,7 @@ import { SITE_TITLE } from '../consts';
 							<label>Telefoonnummer<input type="text" name="phone" required maxlength="40" /></label>
 							<label>Beschikbaarheid<input type="text" name="availability" required maxlength="120" /></label>
 						</div>
+						<button type="button" class="btn btn-primary section-save" data-save-section="contact">Contactgegevens opslaan</button>
 					</section>
 
 					<section class="admin-card card">
@@ -48,6 +49,7 @@ import { SITE_TITLE } from '../consts';
 									<label>Naam<input data-field="title" required maxlength="100" /></label>
 									<label>Omschrijving<textarea data-field="description" rows="3" required maxlength="1000"></textarea></label>
 									<label>Prijs<input data-field="price" required maxlength="80" placeholder="Bijv. € 35 per les" /></label>
+									<button type="button" class="btn btn-primary section-save" data-save-service={id}>Deze dienst opslaan</button>
 								</fieldset>
 							))}
 						</div>
@@ -66,6 +68,7 @@ import { SITE_TITLE } from '../consts';
 								<img class="photo-preview" id="teaching-preview" src="/photo-luca-teaching.png" alt="Voorbeeld lesfoto" />
 							</label>
 						</div>
+						<button type="button" class="btn btn-primary section-save" data-save-section="photos">Foto's opslaan</button>
 					</section>
 
 					<section class="admin-card card">
@@ -77,11 +80,8 @@ import { SITE_TITLE } from '../consts';
 							<button type="button" class="btn btn-outline" id="add-review">Review toevoegen</button>
 						</div>
 						<div id="review-list" class="review-edit-list"></div>
+						<button type="button" class="btn btn-primary section-save" data-save-section="reviews">Reviews opslaan</button>
 					</section>
-
-					<div class="admin-save-row">
-						<button type="submit" class="btn btn-primary" id="save-button">Wijzigingen opslaan</button>
-					</div>
 				</form>
 			</div>
 		</main>
@@ -95,7 +95,38 @@ import { SITE_TITLE } from '../consts';
 	const form = document.querySelector<HTMLFormElement>('#content-form')!;
 	const status = document.querySelector<HTMLElement>('#admin-status')!;
 	const reviewList = document.querySelector<HTMLElement>('#review-list')!;
-	const saveButton = document.querySelector<HTMLButtonElement>('#save-button')!;
+
+	async function saveSection(
+		section: 'contact' | 'photos' | 'reviews' | 'service',
+		value: unknown,
+	): Promise<void> {
+		status.textContent = '';
+		status.dataset.state = '';
+		const saveButtons = document.querySelectorAll<HTMLButtonElement>('.section-save');
+		saveButtons.forEach((saveButton) => { saveButton.disabled = true; });
+		try {
+			const response = await fetch('/api/content', {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ section, value }),
+			});
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.error ?? 'Opslaan is mislukt.');
+			status.textContent = 'Opgeslagen. Deze wijzigingen zijn nu zichtbaar op de website.';
+			status.dataset.state = 'success';
+		} catch (error) {
+			status.textContent = error instanceof Error ? error.message : 'Opslaan is mislukt.';
+			status.dataset.state = 'error';
+		} finally {
+			saveButtons.forEach((saveButton) => { saveButton.disabled = false; });
+		}
+	}
+
+	function field(name: string): string {
+		return (form.elements.namedItem(name) as HTMLInputElement).value.trim();
+	}
+
+	form.addEventListener('submit', (event) => event.preventDefault());
 
 	function addReview(review = { name: '', subtitle: '', text: '', rating: 5 }): void {
 		const card = document.createElement('fieldset');
@@ -173,43 +204,41 @@ import { SITE_TITLE } from '../consts';
 		location.replace('/login');
 	});
 
-	form.addEventListener('submit', async (event) => {
-		event.preventDefault();
-		status.textContent = '';
-		saveButton.disabled = true;
-		try {
-			const field = (name: string) => (form.elements.namedItem(name) as HTMLInputElement).value.trim();
-			const content: SiteContent = {
-				contact: { email: field('email'), phone: field('phone'), availability: field('availability') },
-				photos: { standing: field('standing'), teaching: field('teaching') },
-				services: Array.from(form.querySelectorAll<HTMLElement>('[data-service-id]')).map((section) => ({
-					id: section.dataset.serviceId as 'children' | 'adults' | 'technique',
-					title: section.querySelector<HTMLInputElement>('[data-field="title"]')!.value.trim(),
-					description: section.querySelector<HTMLTextAreaElement>('[data-field="description"]')!.value.trim(),
-					price: section.querySelector<HTMLInputElement>('[data-field="price"]')!.value.trim(),
-				})),
-				reviews: Array.from(reviewList.querySelectorAll<HTMLElement>('.review-edit')).map((review) => ({
-					name: review.querySelector<HTMLInputElement>('[data-field="name"]')!.value.trim(),
-					subtitle: review.querySelector<HTMLInputElement>('[data-field="subtitle"]')!.value.trim(),
-					text: review.querySelector<HTMLTextAreaElement>('[data-field="text"]')!.value.trim(),
-					rating: Number(review.querySelector<HTMLInputElement>('[data-field="rating"]')!.value),
-				})),
-			};
-			const response = await fetch('/api/content', {
-				method: 'PUT',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(content),
+	document.querySelector<HTMLButtonElement>('[data-save-section="contact"]')!.addEventListener('click', () => {
+		void saveSection('contact', {
+			email: field('email'),
+			phone: field('phone'),
+			availability: field('availability'),
+		});
+	});
+
+	document.querySelectorAll<HTMLButtonElement>('[data-save-service]').forEach((button) => {
+		button.addEventListener('click', () => {
+			const section = button.closest<HTMLElement>('[data-service-id]')!;
+			void saveSection('service', {
+				id: section.dataset.serviceId,
+				title: section.querySelector<HTMLInputElement>('[data-field="title"]')!.value.trim(),
+				description: section.querySelector<HTMLTextAreaElement>('[data-field="description"]')!.value.trim(),
+				price: section.querySelector<HTMLInputElement>('[data-field="price"]')!.value.trim(),
 			});
-			const result = await response.json();
-			if (!response.ok) throw new Error(result.error ?? 'Opslaan is mislukt.');
-			status.textContent = 'Opgeslagen. De wijzigingen zijn nu zichtbaar op de website.';
-			status.dataset.state = 'success';
-		} catch (error) {
-			status.textContent = error instanceof Error ? error.message : 'Opslaan is mislukt.';
-			status.dataset.state = 'error';
-		} finally {
-			saveButton.disabled = false;
-		}
+		});
+	});
+
+	document.querySelector<HTMLButtonElement>('[data-save-section="photos"]')!.addEventListener('click', () => {
+		void saveSection('photos', {
+			standing: field('standing'),
+			teaching: field('teaching'),
+		});
+	});
+
+	document.querySelector<HTMLButtonElement>('[data-save-section="reviews"]')!.addEventListener('click', () => {
+		const reviews = Array.from(reviewList.querySelectorAll<HTMLElement>('.review-edit')).map((review) => ({
+			name: review.querySelector<HTMLInputElement>('[data-field="name"]')!.value.trim(),
+			subtitle: review.querySelector<HTMLInputElement>('[data-field="subtitle"]')!.value.trim(),
+			text: review.querySelector<HTMLTextAreaElement>('[data-field="text"]')!.value.trim(),
+			rating: Number(review.querySelector<HTMLInputElement>('[data-field="rating"]')!.value),
+		}));
+		void saveSection('reviews', reviews);
 	});
 
 	loadContent().catch((error: unknown) => {
@@ -220,7 +249,7 @@ import { SITE_TITLE } from '../consts';
 
 <style>
 	.admin-page { min-height: 65vh; }
-	.admin-heading, .admin-section-heading, .admin-save-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+	.admin-heading, .admin-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 	.admin-heading { margin-bottom: 2rem; }
 	.admin-heading h1 { margin-bottom: 0.4rem; }
 	.admin-heading p, .admin-hint { color: var(--text-mid); margin: 0; }
@@ -241,7 +270,7 @@ import { SITE_TITLE } from '../consts';
 	.admin-status { min-height: 1.5rem; margin-bottom: 1rem; font-weight: 700; }
 	.admin-status[data-state="success"] { color: #15803d; }
 	.admin-status[data-state="error"] { color: #b42318; }
-	.admin-save-row { justify-content: flex-end; }
+	.section-save { margin-top: 1rem; }
 	@media (max-width: 680px) {
 		.admin-heading, .admin-section-heading { align-items: flex-start; flex-direction: column; }
 		.admin-fields { grid-template-columns: 1fr; }
