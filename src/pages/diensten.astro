@@ -41,7 +41,7 @@ import Footer from '../components/Footer.astro';
 			<div class="strip-overlay">
 				<div class="strip-stats container">
 					<div class="strip-stat">
-						<strong>3</strong>
+						<strong data-cms-service-count>3</strong>
 						<span>Programma's</span>
 					</div>
 					<div class="strip-stat">
@@ -57,6 +57,7 @@ import Footer from '../components/Footer.astro';
 		</div>
 
 		<main>
+			<div id="cms-service-details">
 			<!-- Zwemles kinderen -->
 			<section class="service-detail section" id="zwemles-kinderen">
 				<div class="container">
@@ -185,13 +186,15 @@ import Footer from '../components/Footer.astro';
 				</div>
 			</section>
 
+			</div>
+
 			<!-- Pricing CTA -->
 			<section class="pricing-cta section section-alt">
 				<div class="container text-center">
 					<span class="section-label">Tarieven</span>
 					<h2 class="section-title">Transparante prijzen</h2>
 					<p class="section-subtitle">Neem contact op voor een persoonlijk offerte. Het eerste gesprek is altijd gratis en vrijblijvend.</p>
-					<div class="pricing-cards">
+					<div class="pricing-cards" id="cms-pricing-cards">
 						<div class="pricing-card card">
 							<div class="pricing-top">
 								<h3 data-cms-service="children:title">Zwemles kinderen</h3>

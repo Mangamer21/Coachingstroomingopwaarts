@@ -1,5 +1,5 @@
 export interface ServiceContent {
-	id: 'children' | 'adults' | 'technique';
+	id: string;
 	title: string;
 	description: string;
 	price: string;
@@ -26,7 +26,7 @@ export interface SiteContent {
 	reviews: ReviewContent[];
 }
 
-const serviceIds = ['children', 'adults', 'technique'] as const;
+export const maxServices = 12;
 const maxFieldLength = 1000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -52,16 +52,22 @@ export function isSiteContent(value: unknown): value is SiteContent {
 	if (!isText(value.contact.email, 254) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.contact.email)) return false;
 	if (!isText(value.contact.phone, 40) || !isText(value.contact.availability, 120)) return false;
 	if (!isImageSource(value.photos.standing) || !isImageSource(value.photos.teaching)) return false;
-	if (!Array.isArray(value.services) || value.services.length !== serviceIds.length) return false;
+	if (!Array.isArray(value.services) || value.services.length < 1 || value.services.length > maxServices) return false;
 	if (!Array.isArray(value.reviews) || value.reviews.length > 20) return false;
 
 	const services: unknown[] = value.services;
-	const servicesValid = serviceIds.every((id) => {
-		const service = services.find((item) => isRecord(item) && item.id === id);
-		return isRecord(service)
-			&& isText(service.title, 100)
-			&& isText(service.description)
-			&& isText(service.price, 80);
+	const serviceIds = new Set<string>();
+	const servicesValid = services.every((service) => {
+		if (!isRecord(service)
+			|| !isText(service.id, 48)
+			|| !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(service.id)
+			|| serviceIds.has(service.id)
+			|| !isText(service.title, 100)
+			|| !isText(service.description)
+			|| !isText(service.price, 80)
+		) return false;
+		serviceIds.add(service.id);
+		return true;
 	});
 
 	const reviewsValid = value.reviews.every((review: unknown) =>
