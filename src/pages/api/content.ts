@@ -15,7 +15,7 @@ export const GET: APIRoute = async ({ locals }) => {
 	}
 };
 
-export const PUT: APIRoute = async ({ request, locals }) => {
+export const PATCH: APIRoute = async ({ request, locals }) => {
 	const { ADMIN_SESSION_SECRET, DB } = locals.runtime.env;
 	if (!ADMIN_SESSION_SECRET || !await hasAdminSession(request, ADMIN_SESSION_SECRET)) {
 		return Response.json({ error: 'Je sessie is verlopen. Log opnieuw in.' }, { status: 401 });
@@ -34,15 +34,59 @@ export const PUT: APIRoute = async ({ request, locals }) => {
 	} catch {
 		return Response.json({ error: 'Ongeldige JSON-inhoud.' }, { status: 400 });
 	}
-	if (!isSiteContent(body)) return Response.json({ error: 'Controleer de ingevulde velden.' }, { status: 400 });
+	if (typeof body !== 'object' || body === null || !('section' in body) || !('value' in body)) {
+		return Response.json({ error: 'Ongeldige wijziging.' }, { status: 400 });
+	}
 
 	try {
+		const current = await readSiteContent(DB);
+		if (!current) return Response.json({ error: 'Website-inhoud is nog niet ingesteld.' }, { status: 503 });
+
+		let updated: unknown;
+		switch (body.section) {
+			case 'contact':
+				updated = { ...current, contact: body.value };
+				break;
+			case 'photos':
+				updated = { ...current, photos: body.value };
+				break;
+			case 'reviews':
+				updated = { ...current, reviews: body.value };
+				break;
+			case 'service':
+				if (
+					typeof body.value !== 'object'
+					|| body.value === null
+					|| !('id' in body.value)
+					|| typeof body.value.id !== 'string'
+				) {
+					return Response.json({ error: 'Ongeldige dienst.' }, { status: 400 });
+				}
+				const serviceUpdate = body.value;
+				if (!current.services.some((service) => service.id === serviceUpdate.id)) {
+					return Response.json({ error: 'Onbekende dienst.' }, { status: 400 });
+				}
+				updated = {
+					...current,
+					services: current.services.map((service) =>
+						service.id === serviceUpdate.id ? serviceUpdate : service,
+					),
+				};
+				break;
+			default:
+				return Response.json({ error: 'Onbekend onderdeel.' }, { status: 400 });
+		}
+
+		if (!isSiteContent(updated)) {
+			return Response.json({ error: 'Controleer de ingevulde velden.' }, { status: 400 });
+		}
+
 		await DB.prepare(
 			'INSERT INTO site_content (id, document, updated_at) VALUES (1, ?, CURRENT_TIMESTAMP) ON CONFLICT(id) DO UPDATE SET document = excluded.document, updated_at = CURRENT_TIMESTAMP',
-		).bind(JSON.stringify(body)).run();
+		).bind(JSON.stringify(updated)).run();
 		return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
 	} catch (error) {
-		console.error('Unable to save website content', error);
+		console.error('Unable to update website content', error);
 		return Response.json({ error: 'Opslaan is mislukt. Probeer het later opnieuw.' }, { status: 500 });
 	}
 };

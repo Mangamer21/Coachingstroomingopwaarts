@@ -65,7 +65,7 @@ This theme is based off of the lovely [Bear Blog](https://github.com/HermanMarti
 
 ## Websitebeheer
 
-De beheeromgeving staat op `/login` en `/admin`. Beheerders kunnen daar contactgegevens, diensten en tarieven, reviews en de foto-adressen aanpassen. Foto's kunnen verwijzen naar een bestaande afbeelding in `public/` (bijvoorbeeld `/mijn-foto.jpg`) of naar een HTTPS-afbeelding; het uploaden van bestanden is niet ingeschakeld.
+De beheeromgeving staat op `/login` en `/admin`. Beheerders kunnen daar contactgegevens, diensten en tarieven, reviews en foto-adressen aanpassen en elk onderdeel apart opslaan. Foto's kunnen verwijzen naar een bestaande afbeelding in `public/` (bijvoorbeeld `/mijn-foto.jpg`) of naar een HTTPS-afbeelding; het uploaden van bestanden is niet ingeschakeld.
 
 De inhoud wordt voor alle bezoekers opgeslagen in Cloudflare D1. Maak voor productie een database en vervang in `wrangler.json` de voorbeeldwaarde `database_id` door de ID die Wrangler teruggeeft:
 
