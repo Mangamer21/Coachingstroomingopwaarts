@@ -1,5 +1,6 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import { SITE_TITLE } from '../consts';
 ---
 
@@ -13,6 +14,7 @@ import { SITE_TITLE } from '../consts';
 		/>
 	</head>
 	<body class="login-body">
+		<div class="login-theme"><ThemeToggle /></div>
 
 		<!-- Animated bubble background -->
 		<div class="login-bg" aria-hidden="true">
@@ -164,6 +166,23 @@ import { SITE_TITLE } from '../consts';
 	overflow: hidden;
 	position: relative;
 }
+.login-theme {
+	position: fixed;
+	top: 1rem;
+	right: 1rem;
+	z-index: 3;
+}
+.login-theme .theme-toggle {
+	color: white;
+	border-color: rgba(255,255,255,0.4);
+	background: rgba(255,255,255,0.1);
+	backdrop-filter: blur(12px);
+}
+.login-theme .theme-toggle:hover {
+	color: white;
+	border-color: rgba(255,255,255,0.8);
+	background: rgba(255,255,255,0.2);
+}
 
 /* ── Animated bubble background ── */
 .login-bg {
@@ -296,7 +315,7 @@ import { SITE_TITLE } from '../consts';
 	font-family: 'Playfair Display', 'Atkinson', serif;
 	font-size: 1.5rem;
 	font-weight: 800;
-	color: var(--ocean-deep);
+	color: var(--heading-color);
 	margin: 0 0 4px;
 	line-height: 1.25;
 }
@@ -369,7 +388,7 @@ import { SITE_TITLE } from '../consts';
 }
 .input-wrap input:focus {
 	border-color: var(--ocean);
-	background: #fff;
+	background: var(--surface);
 	box-shadow: 0 0 0 4px rgba(0, 119, 182, 0.12);
 }
 

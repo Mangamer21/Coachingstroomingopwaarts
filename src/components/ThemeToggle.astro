@@ -1,0 +1,63 @@
+<button
+	type="button"
+	class="theme-toggle"
+	data-theme-toggle
+	aria-label="Donkere modus"
+	aria-pressed="false"
+	title="Donkere modus"
+>
+	<svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+		<path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.6 8.6 0 1 0 12 12Z" />
+	</svg>
+	<svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+		<circle cx="12" cy="12" r="4" />
+		<path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+	</svg>
+	<span>Donkere modus</span>
+</button>
+
+<style>
+	.theme-toggle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.55rem;
+		min-height: 40px;
+		padding: 0.5rem 0.8rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		color: var(--text-mid);
+		background: var(--surface);
+		font: inherit;
+		font-size: 0.82rem;
+		font-weight: 800;
+		line-height: 1;
+		cursor: pointer;
+		transition: color 0.2s, background 0.2s, border-color 0.2s;
+	}
+
+	.theme-toggle:hover {
+		color: var(--heading-color);
+		border-color: var(--sky);
+	}
+
+	.theme-toggle:focus-visible {
+		outline: 3px solid var(--sky);
+		outline-offset: 3px;
+	}
+
+	.theme-icon {
+		width: 18px;
+		height: 18px;
+		flex: 0 0 18px;
+	}
+
+	.theme-icon-sun,
+	:root[data-theme='dark'] .theme-icon-moon {
+		display: none;
+	}
+
+	:root[data-theme='dark'] .theme-icon-sun {
+		display: block;
+	}
+</style>

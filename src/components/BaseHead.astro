@@ -18,6 +18,16 @@ const { title, description, image = '/blog-placeholder-1.jpg', skipAuthGuard = f
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<script is:inline>
+	let savedTheme = null;
+	try {
+		const storedTheme = localStorage.getItem('site-theme');
+		if (storedTheme === 'light' || storedTheme === 'dark') savedTheme = storedTheme;
+	} catch {
+		savedTheme = null;
+	}
+	document.documentElement.dataset.theme = savedTheme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta name="generator" content={Astro.generator} />
 
@@ -49,4 +59,5 @@ const { title, description, image = '/blog-placeholder-1.jpg', skipAuthGuard = f
 
 <script>
 	import '../scripts/site-content';
+	import '../scripts/theme-toggle';
 </script>

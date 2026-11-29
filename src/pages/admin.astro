@@ -14,17 +14,16 @@ import { SITE_TITLE } from '../consts';
 		<Header />
 		<main class="admin-page">
 			<div class="admin-wrap">
-				<header class="admin-hero">
-					<div class="admin-hero-copy">
-						<span class="admin-eyebrow"><span class="live-dot"></span> BEHEEROMGEVING</span>
-						<h1>Jouw website,<br /><span>helemaal op jouw maat.</span></h1>
-						<p>Pas één ding tegelijk aan. Je hoeft de rest niet te wijzigen om het op te slaan.</p>
+				<header class="admin-topbar">
+					<div class="admin-title">
+						<span class="admin-eyebrow">WEBSITEBEHEER</span>
+						<h1>Beheer je website</h1>
+						<p>Werk je contactgegevens, diensten, foto's en reviews bij.</p>
 					</div>
 					<div class="admin-hero-actions">
 						<a class="preview-link" href="/" target="_blank" rel="noreferrer">Bekijk website <span aria-hidden="true">↗</span></a>
 						<button type="button" class="logout-button" id="logout-button">Uitloggen</button>
 					</div>
-					<div class="hero-decoration" aria-hidden="true"><span></span><span></span><span></span></div>
 				</header>
 
 				<div class="dashboard-stats" aria-label="Overzicht">
@@ -117,7 +116,6 @@ import { SITE_TITLE } from '../consts';
 								</div>
 							</fieldset>
 						</template>
-						</div>
 					</section>
 
 					<section class="admin-card card" id="photos" data-edit-scope="photos">
@@ -152,6 +150,21 @@ import { SITE_TITLE } from '../consts';
 						</div>
 						<p class="admin-hint">Maximaal 20 reviews. Sla elke review afzonderlijk op.</p>
 						<div id="review-list" class="review-edit-list" data-edit-scope="reviews"></div>
+						<template id="review-template">
+							<fieldset class="review-edit">
+								<legend>Review</legend>
+								<div class="admin-fields">
+									<label>Naam<input data-field="name" required maxlength="80" /></label>
+									<label>Wie / relatie<input data-field="subtitle" required maxlength="120" /></label>
+									<label>Beoordeling (1–5)<input data-field="rating" type="number" min="1" max="5" required /></label>
+									<label class="review-text-field">Tekst<textarea data-field="text" rows="3" required maxlength="500"></textarea></label>
+								</div>
+								<div class="review-actions">
+									<button type="button" class="field-save section-save review-save" data-review-save>Review opslaan</button>
+									<button type="button" class="remove-review review-delete" data-review-delete>Verwijderen</button>
+								</div>
+							</fieldset>
+						</template>
 					</section>
 						</form>
 					</div>
@@ -237,23 +250,10 @@ import { SITE_TITLE } from '../consts';
 	form.addEventListener('submit', (event) => event.preventDefault());
 
 	function addReview(review = { name: '', subtitle: '', text: '', rating: 5 }, index = reviewList.children.length): void {
-		const card = document.createElement('fieldset');
-		card.className = 'review-edit';
+		const template = document.querySelector<HTMLTemplateElement>('#review-template')!;
+		const card = template.content.firstElementChild!.cloneNode(true) as HTMLFieldSetElement;
 		card.dataset.reviewIndex = String(index);
 		card.dataset.reviewSaved = String(index < (content?.reviews.length ?? 0));
-		card.innerHTML = `
-			<legend>Review</legend>
-			<div class="admin-fields">
-				<label>Naam<input data-field="name" required maxlength="80"></label>
-				<label>Wie / relatie<input data-field="subtitle" required maxlength="120"></label>
-				<label>Beoordeling (1–5)<input data-field="rating" type="number" min="1" max="5" required></label>
-				<label class="review-text-field">Tekst<textarea data-field="text" rows="3" required maxlength="500"></textarea></label>
-			</div>
-			<div class="review-actions">
-				<button type="button" class="field-save section-save review-save" data-review-save>Review opslaan</button>
-				<button type="button" class="remove-review review-delete" data-review-delete>Verwijderen</button>
-			</div>
-		`;
 		for (const key of ['name', 'subtitle', 'text', 'rating'] as const) {
 			const input = card.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-field="${key}"]`)!;
 			input.value = String(review[key]);
@@ -670,5 +670,150 @@ import { SITE_TITLE } from '../consts';
 		.service-footer { align-items: stretch; }
 		.service-footer .section-state { align-self: flex-start; }
 		.review-text-field { grid-column: auto; }
+	}
+
+	.admin-page {
+		max-width: 1480px;
+		min-height: 70vh;
+		padding: 2rem clamp(1rem, 3vw, 2.5rem) 5rem;
+	}
+	.admin-wrap { max-width: 1320px; }
+	.admin-topbar {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 2rem;
+		padding: clamp(1.4rem, 3vw, 2.25rem);
+		border: 1px solid var(--border);
+		border-radius: 18px;
+		background: var(--surface);
+		box-shadow: var(--shadow-sm);
+	}
+	.admin-title h1 {
+		margin: 0.3rem 0 0.25rem;
+		color: var(--heading-color);
+		font-family: "Nunito", sans-serif;
+		font-size: clamp(1.7rem, 3vw, 2.25rem);
+		font-weight: 900;
+		letter-spacing: -0.035em;
+		line-height: 1.15;
+	}
+	.admin-title p { margin: 0; color: var(--text-light); font-size: 0.94rem; }
+	.admin-eyebrow { color: var(--ocean); font-size: 0.7rem; font-weight: 900; letter-spacing: 0.13em; }
+	.admin-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+	.preview-link, .logout-button {
+		min-height: 42px;
+		padding: 0.55rem 0.95rem;
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		color: var(--text-mid);
+		background: var(--surface);
+		font: inherit;
+		font-size: 0.82rem;
+		font-weight: 800;
+	}
+	.preview-link:hover, .logout-button:hover { color: var(--heading-color); border-color: var(--sky); background: var(--surface-alt); }
+	.dashboard-stats { gap: 0.85rem; margin: 1rem 0 1.75rem; }
+	.stat-card {
+		min-height: 82px;
+		padding: 0.95rem 1.1rem;
+		border: 1px solid var(--border);
+		border-radius: 13px;
+		background: var(--surface);
+		box-shadow: none;
+	}
+	.stat-card strong { color: var(--heading-color); font-size: 1.3rem; }
+	.stat-icon { width: 40px; height: 40px; flex-basis: 40px; border-radius: 11px; }
+	.admin-layout { grid-template-columns: 205px minmax(0, 1fr); gap: 1.5rem; }
+	.admin-sidebar { top: 92px; }
+	.admin-nav { gap: 0.35rem; padding: 0.45rem; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+	.admin-nav-link { grid-template-columns: 28px 1fr; min-height: 42px; color: var(--text-mid); }
+	.admin-nav-link:hover { color: var(--ocean); background: var(--surface-alt); }
+	.admin-nav-link:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+	.nav-arrow { display: none; }
+	.sidebar-tip { padding: 0.95rem; border-color: var(--border); border-radius: 12px; background: var(--surface); }
+	.sidebar-tip strong { color: var(--heading-color); }
+	.admin-content-heading { align-items: center; margin-bottom: 1rem; }
+	.admin-content-heading h2 { color: var(--heading-color); font-size: 1.4rem; }
+	.save-hint { color: var(--text-light); font-weight: 700; }
+	.admin-form { gap: 1rem; }
+	.admin-card {
+		padding: clamp(1.1rem, 2.2vw, 1.6rem);
+		border: 1px solid var(--border);
+		border-radius: 15px;
+		background: var(--surface);
+		box-shadow: var(--shadow-sm);
+	}
+	.section-title-row { gap: 0.75rem; margin-bottom: 1.1rem; }
+	.section-icon { width: 38px; height: 38px; flex-basis: 38px; border-radius: 11px; }
+	.section-title-row h2, .admin-section-heading h2 { color: var(--heading-color); font-size: 1.05rem; }
+	.section-description { font-size: 0.82rem; }
+	.admin-fields { gap: 1.1rem; }
+	.admin-fields label, .service-edit label { color: var(--text-mid); font-size: 0.82rem; }
+	.admin-fields input, .admin-fields textarea, .service-edit input, .service-edit textarea {
+		border-color: var(--border);
+		background: var(--surface-alt);
+		color: var(--text-dark);
+	}
+	.admin-fields input:focus, .admin-fields textarea:focus, .service-edit input:focus, .service-edit textarea:focus {
+		border-color: var(--sky);
+		background: var(--surface);
+	}
+	.section-footer, .service-footer { border-color: var(--border); }
+	.section-footer > span:first-child, .admin-fields label small { color: var(--text-light); }
+	.field-save, .add-review {
+		min-height: 36px;
+		padding: 0.45rem 0.75rem;
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		color: var(--ocean);
+		background: var(--surface-alt);
+		font-size: 0.76rem;
+		font-weight: 800;
+	}
+	.field-save:hover:not(:disabled), .add-review:hover:not(:disabled) {
+		border-color: var(--sky);
+		color: var(--heading-color);
+		background: var(--surface);
+		transform: none;
+	}
+	.service-edit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+	.service-edit, .review-edit {
+		padding: 1rem;
+		border-color: var(--border);
+		border-radius: 11px;
+		background: var(--surface-alt);
+	}
+	.service-edit legend, .review-edit legend { color: var(--heading-color); }
+	.review-edit-list { gap: 0.9rem; }
+	.remove-review { color: #b42318; }
+	.admin-status:not(:empty) { padding: 0.75rem 0.9rem; border: 1px solid var(--border); background: var(--surface-alt); }
+	.admin-status[data-state="success"] { color: #12663b; border-color: #b7e5c4; background: #eaf8ef; }
+	.admin-status[data-state="error"] { color: #a12622; border-color: #f0c7c4; background: #fff0ef; }
+	@media (max-width: 900px) {
+		.admin-layout { grid-template-columns: minmax(0, 1fr); }
+		.admin-sidebar { top: auto; }
+		.admin-sidebar, .admin-main, .admin-nav { min-width: 0; width: 100%; }
+		.sidebar-tip { display: none; }
+		.admin-nav { max-width: 100%; overflow-x: auto; border: 0; background: transparent; padding: 0; }
+		.admin-nav-link { border: 1px solid var(--border); background: var(--surface); }
+	}
+	@media (max-width: 620px) {
+		.admin-page { padding: 1rem 0.85rem 3rem; }
+		.admin-topbar { align-items: flex-start; flex-direction: column; gap: 1rem; padding: 1.25rem; }
+		.admin-hero-actions { width: 100%; }
+		.admin-hero-actions > * { flex: 1; text-align: center; }
+		.dashboard-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		.stat-card { min-height: 72px; align-items: flex-start; padding: 0.65rem; }
+		.stat-icon { display: none; }
+		.stat-card strong { font-size: 1.1rem; }
+		.admin-content-heading { align-items: flex-start; flex-direction: column; }
+		.admin-card { padding: 1rem; }
+		.section-title-row { align-items: flex-start; }
+		.section-title-row > .section-state { margin-left: auto; }
+		.service-edit-grid, .review-edit-list { grid-template-columns: 1fr; }
+		.admin-section-heading { align-items: flex-start; flex-direction: column; }
+		.admin-section-heading .section-title-row { align-items: flex-start; }
+		.section-footer { align-items: flex-start; flex-direction: column; }
 	}
 </style>
