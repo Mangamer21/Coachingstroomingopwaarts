@@ -18,7 +18,7 @@ import { SITE_TITLE } from '../consts';
 					<div class="admin-hero-copy">
 						<span class="admin-eyebrow"><span class="live-dot"></span> BEHEEROMGEVING</span>
 						<h1>Jouw website,<br /><span>helemaal op jouw maat.</span></h1>
-						<p>Beheer je contactgegevens, diensten en inhoud. Wijzig alleen wat nodig is en sla per onderdeel op.</p>
+						<p>Pas één ding tegelijk aan. Je hoeft de rest niet te wijzigen om het op te slaan.</p>
 					</div>
 					<div class="admin-hero-actions">
 						<a class="preview-link" href="/" target="_blank" rel="noreferrer">Bekijk website <span aria-hidden="true">↗</span></a>
@@ -61,7 +61,7 @@ import { SITE_TITLE } from '../consts';
 					<div class="admin-main">
 						<div class="admin-content-heading">
 							<div><span class="content-kicker">WEBSITE INHOUD</span><h2>Beheer je pagina's</h2></div>
-							<div class="save-hint"><span class="save-hint-dot"></span> Sla elk onderdeel apart op</div>
+							<div class="save-hint"><span class="save-hint-dot"></span> Sla alleen het aangepaste veld op</div>
 						</div>
 						<div id="admin-status" class="admin-status" role="status" aria-live="polite"></div>
 						<form id="content-form" class="admin-form">
@@ -72,11 +72,11 @@ import { SITE_TITLE } from '../consts';
 							<span class="section-state" data-save-state="contact">Opgeslagen</span>
 						</div>
 						<div class="admin-fields">
-							<label><span>E-mailadres</span><input type="email" name="email" required maxlength="254" /><small>Voor vragen en boekingen.</small></label>
-							<label><span>Telefoonnummer</span><input type="text" name="phone" required maxlength="40" /><small>Klanten kunnen je rechtstreeks bellen.</small></label>
-							<label><span>Beschikbaarheid</span><input type="text" name="availability" required maxlength="120" /><small>Bijvoorbeeld: Ma–Za, 8:00–19:00.</small></label>
+							<label><span>E-mailadres</span><input type="email" name="email" required maxlength="254" /><button type="button" class="field-save section-save" data-save-contact="email">E-mailadres opslaan</button><small>Voor vragen en boekingen.</small></label>
+							<label><span>Telefoonnummer</span><input type="text" name="phone" required maxlength="40" /><button type="button" class="field-save section-save" data-save-contact="phone">Telefoonnummer opslaan</button><small>Klanten kunnen je rechtstreeks bellen.</small></label>
+							<label><span>Beschikbaarheid</span><input type="text" name="availability" required maxlength="120" /><button type="button" class="field-save section-save" data-save-contact="availability">Beschikbaarheid opslaan</button><small>Bijvoorbeeld: Ma–Za, 8:00–19:00.</small></label>
 						</div>
-						<div class="section-footer"><span>Wijzigingen worden meteen gepubliceerd.</span><button type="button" class="btn btn-primary section-save" data-save-section="contact" data-save-target="contact">Contact opslaan <span aria-hidden="true">→</span></button></div>
+						<div class="section-footer"><span>Na opslaan staat je wijziging meteen online.</span></div>
 					</section>
 
 					<section class="admin-card card" id="services">
@@ -92,10 +92,10 @@ import { SITE_TITLE } from '../consts';
 							].map(([id, title]) => (
 								<fieldset class="service-edit" data-service-id={id} data-edit-scope={id}>
 									<legend><span class="service-dot"></span>{title}</legend>
-									<label><span>Naam dienst</span><input data-field="title" required maxlength="100" /></label>
-									<label><span>Korte omschrijving</span><textarea data-field="description" rows="3" required maxlength="1000"></textarea></label>
-									<label><span>Prijs</span><input data-field="price" required maxlength="80" placeholder="Bijv. € 35 per les" /></label>
-									<div class="service-footer"><span class="section-state" data-save-state={id}>Opgeslagen</span><button type="button" class="btn btn-primary section-save" data-save-service={id} data-save-target={id}>Dienst opslaan <span aria-hidden="true">→</span></button></div>
+									<span class="section-state" data-save-state={id}>Opgeslagen</span>
+									<label><span>Naam dienst</span><input data-field="title" required maxlength="100" /><button type="button" class="field-save section-save" data-save-service-field="title">Naam opslaan</button></label>
+									<label><span>Korte omschrijving</span><textarea data-field="description" rows="3" required maxlength="1000"></textarea><button type="button" class="field-save section-save" data-save-service-field="description">Omschrijving opslaan</button></label>
+									<label><span>Prijs</span><input data-field="price" required maxlength="80" placeholder="Bijv. € 35 per les" /><button type="button" class="field-save section-save" data-save-service-field="price">Prijs opslaan</button></label>
 								</fieldset>
 							))}
 						</div>
@@ -112,13 +112,15 @@ import { SITE_TITLE } from '../consts';
 							<label>Portretfoto-adres
 								<input type="text" name="standing" required maxlength="2048" />
 								<div class="photo-preview-frame"><img class="photo-preview" id="standing-preview" src="/photo-luca-standing.png" alt="Voorbeeld portretfoto" /><span>PORTRETFOTO</span></div>
+								<button type="button" class="field-save section-save" data-save-photo="standing">Portretfoto opslaan</button>
 							</label>
 							<label>Lesfoto-adres
 								<input type="text" name="teaching" required maxlength="2048" />
 								<div class="photo-preview-frame"><img class="photo-preview" id="teaching-preview" src="/photo-luca-teaching.png" alt="Voorbeeld lesfoto" /><span>LESACTIE</span></div>
+								<button type="button" class="field-save section-save" data-save-photo="teaching">Lesfoto opslaan</button>
 							</label>
 						</div>
-						<div class="section-footer"><span>Ondersteund: HTTPS-link of afbeelding in de website.</span><button type="button" class="btn btn-primary section-save" data-save-section="photos" data-save-target="photos">Foto's opslaan <span aria-hidden="true">→</span></button></div>
+						<div class="section-footer"><span>Ondersteund: HTTPS-link of afbeelding in de website.</span></div>
 					</section>
 
 					<section class="admin-card card" id="reviews">
@@ -160,9 +162,12 @@ import { SITE_TITLE } from '../consts';
 		section: 'contact' | 'photos' | 'reviews' | 'service',
 		value: unknown,
 		scope = section,
+		fieldToValidate?: HTMLInputElement | HTMLTextAreaElement,
 	): Promise<void> {
 		const editScope = form.querySelector<HTMLElement>(`[data-edit-scope="${scope}"]`);
-		const invalidField = editScope?.querySelector<HTMLInputElement | HTMLTextAreaElement>(':invalid');
+		const invalidField = fieldToValidate
+			? (fieldToValidate.matches(':invalid') ? fieldToValidate : null)
+			: editScope?.querySelector<HTMLInputElement | HTMLTextAreaElement>(':invalid');
 		if (invalidField) {
 			invalidField.reportValidity();
 			return;
@@ -203,10 +208,6 @@ import { SITE_TITLE } from '../consts';
 		const scope = target.closest<HTMLElement>('[data-edit-scope]')?.dataset.editScope;
 		if (scope) setSectionState(scope, 'dirty');
 	});
-
-	function field(name: string): string {
-		return (form.elements.namedItem(name) as HTMLInputElement).value.trim();
-	}
 
 	form.addEventListener('submit', (event) => event.preventDefault());
 
@@ -300,30 +301,31 @@ import { SITE_TITLE } from '../consts';
 		location.replace('/login');
 	});
 
-	document.querySelector<HTMLButtonElement>('[data-save-section="contact"]')!.addEventListener('click', () => {
-		void saveSection('contact', {
-			email: field('email'),
-			phone: field('phone'),
-			availability: field('availability'),
+	document.querySelectorAll<HTMLButtonElement>('[data-save-contact]').forEach((button) => {
+		const name = button.dataset.saveContact!;
+		const input = form.elements.namedItem(name) as HTMLInputElement;
+		button.addEventListener('click', () => {
+			void saveSection('contact', { [name]: input.value.trim() }, 'contact', input);
 		});
 	});
 
-	document.querySelectorAll<HTMLButtonElement>('[data-save-service]').forEach((button) => {
+	document.querySelectorAll<HTMLButtonElement>('[data-save-service-field]').forEach((button) => {
+		const name = button.dataset.saveServiceField!;
 		button.addEventListener('click', () => {
 			const section = button.closest<HTMLElement>('[data-service-id]')!;
+			const input = section.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-field="${name}"]`)!;
 			void saveSection('service', {
 				id: section.dataset.serviceId,
-				title: section.querySelector<HTMLInputElement>('[data-field="title"]')!.value.trim(),
-				description: section.querySelector<HTMLTextAreaElement>('[data-field="description"]')!.value.trim(),
-				price: section.querySelector<HTMLInputElement>('[data-field="price"]')!.value.trim(),
-			}, section.dataset.serviceId);
+				[name]: input.value.trim(),
+			}, section.dataset.serviceId, input);
 		});
 	});
 
-	document.querySelector<HTMLButtonElement>('[data-save-section="photos"]')!.addEventListener('click', () => {
-		void saveSection('photos', {
-			standing: field('standing'),
-			teaching: field('teaching'),
+	document.querySelectorAll<HTMLButtonElement>('[data-save-photo]').forEach((button) => {
+		const name = button.dataset.savePhoto!;
+		const input = form.elements.namedItem(name) as HTMLInputElement;
+		button.addEventListener('click', () => {
+			void saveSection('photos', { [name]: input.value.trim() }, 'photos', input);
 		});
 	});
 
@@ -413,6 +415,8 @@ import { SITE_TITLE } from '../consts';
 	.section-footer > span:first-child { color: #91a6b5; font-size: 0.73rem; font-weight: 700; }
 	.section-save { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 42px; padding: 0.6rem 1rem; border-radius: 10px; font-size: 0.82rem; white-space: nowrap; }
 	.section-save:disabled { opacity: 0.62; cursor: wait; transform: none; }
+	.field-save { justify-self: start; min-height: 32px; padding: 0.35rem 0.65rem; border: 1px solid #cfe7f0; border-radius: 8px; color: var(--ocean); background: #f1fbfe; font: inherit; font-size: 0.72rem; font-weight: 900; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+	.field-save:hover:not(:disabled) { border-color: #9ed5e5; background: #e5f7fc; }
 	.admin-hint { margin: -0.6rem 0 1rem; color: var(--text-light); font-size: 0.78rem; }
 	.photo-preview-frame { position: relative; overflow: hidden; height: 190px; border-radius: 12px; background: #e8f4f8; }
 	.photo-preview { display: block; width: 100%; height: 100%; object-fit: cover; }

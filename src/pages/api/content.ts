@@ -4,6 +4,10 @@ import { isSiteContent, readSiteContent } from '../../lib/site-content';
 
 export const prerender = false;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 export const GET: APIRoute = async ({ locals }) => {
 	try {
 		const content = await readSiteContent(locals.runtime.env.DB);
@@ -45,31 +49,36 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
 		let updated: unknown;
 		switch (body.section) {
 			case 'contact':
-				updated = { ...current, contact: body.value };
+				if (!isRecord(body.value)) {
+					return Response.json({ error: 'Ongeldige contactwijziging.' }, { status: 400 });
+				}
+				updated = { ...current, contact: { ...current.contact, ...body.value } };
 				break;
 			case 'photos':
-				updated = { ...current, photos: body.value };
+				if (!isRecord(body.value)) {
+					return Response.json({ error: 'Ongeldige fotowijziging.' }, { status: 400 });
+				}
+				updated = { ...current, photos: { ...current.photos, ...body.value } };
 				break;
 			case 'reviews':
 				updated = { ...current, reviews: body.value };
 				break;
 			case 'service':
-				if (
-					typeof body.value !== 'object'
-					|| body.value === null
-					|| !('id' in body.value)
-					|| typeof body.value.id !== 'string'
-				) {
+				if (!isRecord(body.value) || typeof body.value.id !== 'string') {
 					return Response.json({ error: 'Ongeldige dienst.' }, { status: 400 });
 				}
 				const serviceUpdate = body.value;
 				if (!current.services.some((service) => service.id === serviceUpdate.id)) {
 					return Response.json({ error: 'Onbekende dienst.' }, { status: 400 });
 				}
+				const serviceField = (['title', 'description', 'price'] as const).find((field) => field in serviceUpdate);
+				if (!serviceField || typeof serviceUpdate[serviceField] !== 'string') {
+					return Response.json({ error: 'Ongeldige dienstwijziging.' }, { status: 400 });
+				}
 				updated = {
 					...current,
 					services: current.services.map((service) =>
-						service.id === serviceUpdate.id ? serviceUpdate : service,
+						service.id === serviceUpdate.id ? { ...service, [serviceField]: serviceUpdate[serviceField] } : service,
 					),
 				};
 				break;
