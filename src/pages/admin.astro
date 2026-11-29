@@ -12,77 +12,130 @@ import { SITE_TITLE } from '../consts';
 	</head>
 	<body>
 		<Header />
-		<main class="admin-page section">
-			<div class="container">
-				<div class="admin-heading">
-					<div>
-						<span class="section-label">Beheeromgeving</span>
-						<h1>Website aanpassen</h1>
-						<p>Pas alleen aan wat je wilt wijzigen. Sla elk onderdeel apart op.</p>
+		<main class="admin-page">
+			<div class="admin-wrap">
+				<header class="admin-hero">
+					<div class="admin-hero-copy">
+						<span class="admin-eyebrow"><span class="live-dot"></span> BEHEEROMGEVING</span>
+						<h1>Jouw website,<br /><span>helemaal op jouw maat.</span></h1>
+						<p>Beheer je contactgegevens, diensten en inhoud. Wijzig alleen wat nodig is en sla per onderdeel op.</p>
 					</div>
-					<button type="button" class="btn btn-outline" id="logout-button">Uitloggen</button>
+					<div class="admin-hero-actions">
+						<a class="preview-link" href="/" target="_blank" rel="noreferrer">Bekijk website <span aria-hidden="true">↗</span></a>
+						<button type="button" class="logout-button" id="logout-button">Uitloggen</button>
+					</div>
+					<div class="hero-decoration" aria-hidden="true"><span></span><span></span><span></span></div>
+				</header>
+
+				<div class="dashboard-stats" aria-label="Overzicht">
+					<div class="stat-card">
+						<span class="stat-icon service-icon" aria-hidden="true">↗</span>
+						<div><strong id="service-count">3</strong><span>Diensten op je website</span></div>
+					</div>
+					<div class="stat-card">
+						<span class="stat-icon review-icon" aria-hidden="true">★</span>
+						<div><strong id="review-count">—</strong><span>Klantreviews</span></div>
+					</div>
+					<div class="stat-card">
+						<span class="stat-icon photo-icon" aria-hidden="true">▧</span>
+						<div><strong>2</strong><span>Foto's op je website</span></div>
+					</div>
 				</div>
 
-				<div id="admin-status" class="admin-status" role="status" aria-live="polite"></div>
-				<form id="content-form" class="admin-form">
-					<section class="admin-card card">
-						<h2>Contactgegevens</h2>
-						<div class="admin-fields">
-							<label>E-mailadres<input type="email" name="email" required maxlength="254" /></label>
-							<label>Telefoonnummer<input type="text" name="phone" required maxlength="40" /></label>
-							<label>Beschikbaarheid<input type="text" name="availability" required maxlength="120" /></label>
+				<div class="admin-layout">
+					<aside class="admin-sidebar" aria-label="Beheer onderdelen">
+						<p class="sidebar-title">INHOUD BEHEREN</p>
+						<nav class="admin-nav">
+							<a href="#contact" class="admin-nav-link"><span class="nav-number">01</span><span>Contact</span><span class="nav-arrow" aria-hidden="true">→</span></a>
+							<a href="#services" class="admin-nav-link"><span class="nav-number">02</span><span>Diensten & prijzen</span><span class="nav-arrow" aria-hidden="true">→</span></a>
+							<a href="#photos" class="admin-nav-link"><span class="nav-number">03</span><span>Foto's</span><span class="nav-arrow" aria-hidden="true">→</span></a>
+							<a href="#reviews" class="admin-nav-link"><span class="nav-number">04</span><span>Reviews</span><span class="nav-arrow" aria-hidden="true">→</span></a>
+						</nav>
+						<div class="sidebar-tip">
+							<span class="tip-icon" aria-hidden="true">✦</span>
+							<strong>Goed om te weten</strong>
+							<p>Je wijzigingen zijn meteen zichtbaar op de website nadat je ze opslaat.</p>
 						</div>
-						<button type="button" class="btn btn-primary section-save" data-save-section="contact">Contactgegevens opslaan</button>
+					</aside>
+
+					<div class="admin-main">
+						<div class="admin-content-heading">
+							<div><span class="content-kicker">WEBSITE INHOUD</span><h2>Beheer je pagina's</h2></div>
+							<div class="save-hint"><span class="save-hint-dot"></span> Sla elk onderdeel apart op</div>
+						</div>
+						<div id="admin-status" class="admin-status" role="status" aria-live="polite"></div>
+						<form id="content-form" class="admin-form">
+					<section class="admin-card card" id="contact" data-edit-scope="contact">
+						<div class="section-title-row">
+							<span class="section-icon" aria-hidden="true">01</span>
+							<div><h2>Contactgegevens</h2><p class="section-description">Zo kunnen klanten je bereiken.</p></div>
+							<span class="section-state" data-save-state="contact">Opgeslagen</span>
+						</div>
+						<div class="admin-fields">
+							<label><span>E-mailadres</span><input type="email" name="email" required maxlength="254" /><small>Voor vragen en boekingen.</small></label>
+							<label><span>Telefoonnummer</span><input type="text" name="phone" required maxlength="40" /><small>Klanten kunnen je rechtstreeks bellen.</small></label>
+							<label><span>Beschikbaarheid</span><input type="text" name="availability" required maxlength="120" /><small>Bijvoorbeeld: Ma–Za, 8:00–19:00.</small></label>
+						</div>
+						<div class="section-footer"><span>Wijzigingen worden meteen gepubliceerd.</span><button type="button" class="btn btn-primary section-save" data-save-section="contact" data-save-target="contact">Contact opslaan <span aria-hidden="true">→</span></button></div>
 					</section>
 
-					<section class="admin-card card">
-						<h2>Diensten en prijzen</h2>
-						<p class="admin-hint">Pas de naam, korte omschrijving en prijs van elk aanbod aan.</p>
+					<section class="admin-card card" id="services">
+						<div class="section-title-row">
+							<span class="section-icon" aria-hidden="true">02</span>
+							<div><h2>Diensten en prijzen</h2><p class="section-description">Pas elk aanbod afzonderlijk aan.</p></div>
+						</div>
 						<div class="service-edit-grid">
 							{[
 								['children', 'Zwemles kinderen'],
 								['adults', 'Zwemles volwassenen'],
 								['technique', 'Techniektraining'],
 							].map(([id, title]) => (
-								<fieldset class="service-edit" data-service-id={id}>
-									<legend>{title}</legend>
-									<label>Naam<input data-field="title" required maxlength="100" /></label>
-									<label>Omschrijving<textarea data-field="description" rows="3" required maxlength="1000"></textarea></label>
-									<label>Prijs<input data-field="price" required maxlength="80" placeholder="Bijv. € 35 per les" /></label>
-									<button type="button" class="btn btn-primary section-save" data-save-service={id}>Deze dienst opslaan</button>
+								<fieldset class="service-edit" data-service-id={id} data-edit-scope={id}>
+									<legend><span class="service-dot"></span>{title}</legend>
+									<label><span>Naam dienst</span><input data-field="title" required maxlength="100" /></label>
+									<label><span>Korte omschrijving</span><textarea data-field="description" rows="3" required maxlength="1000"></textarea></label>
+									<label><span>Prijs</span><input data-field="price" required maxlength="80" placeholder="Bijv. € 35 per les" /></label>
+									<div class="service-footer"><span class="section-state" data-save-state={id}>Opgeslagen</span><button type="button" class="btn btn-primary section-save" data-save-service={id} data-save-target={id}>Dienst opslaan <span aria-hidden="true">→</span></button></div>
 								</fieldset>
 							))}
 						</div>
 					</section>
 
-					<section class="admin-card card">
-						<h2>Foto's</h2>
+					<section class="admin-card card" id="photos" data-edit-scope="photos">
+						<div class="section-title-row">
+							<span class="section-icon" aria-hidden="true">03</span>
+							<div><h2>Foto's</h2><p class="section-description">Kies de beelden die jouw verhaal vertellen.</p></div>
+							<span class="section-state" data-save-state="photos">Opgeslagen</span>
+						</div>
 						<p class="admin-hint">Gebruik een afbeeldingsadres dat begint met https://, of een pad zoals /mijn-foto.jpg.</p>
 						<div class="admin-fields">
 							<label>Portretfoto-adres
 								<input type="text" name="standing" required maxlength="2048" />
-								<img class="photo-preview" id="standing-preview" src="/photo-luca-standing.png" alt="Voorbeeld portretfoto" />
+								<div class="photo-preview-frame"><img class="photo-preview" id="standing-preview" src="/photo-luca-standing.png" alt="Voorbeeld portretfoto" /><span>PORTRETFOTO</span></div>
 							</label>
 							<label>Lesfoto-adres
 								<input type="text" name="teaching" required maxlength="2048" />
-								<img class="photo-preview" id="teaching-preview" src="/photo-luca-teaching.png" alt="Voorbeeld lesfoto" />
+								<div class="photo-preview-frame"><img class="photo-preview" id="teaching-preview" src="/photo-luca-teaching.png" alt="Voorbeeld lesfoto" /><span>LESACTIE</span></div>
 							</label>
 						</div>
-						<button type="button" class="btn btn-primary section-save" data-save-section="photos">Foto's opslaan</button>
+						<div class="section-footer"><span>Ondersteund: HTTPS-link of afbeelding in de website.</span><button type="button" class="btn btn-primary section-save" data-save-section="photos" data-save-target="photos">Foto's opslaan <span aria-hidden="true">→</span></button></div>
 					</section>
 
-					<section class="admin-card card">
+					<section class="admin-card card" id="reviews">
 						<div class="admin-section-heading">
-							<div>
-								<h2>Ervaringen / reviews</h2>
-								<p class="admin-hint">Voeg reviews toe of verwijder ze. Maximaal 20 reviews.</p>
+							<div class="section-title-row">
+								<span class="section-icon" aria-hidden="true">04</span>
+								<div><h2>Ervaringen van klanten</h2><p class="section-description">Echte woorden van mensen die je hebt geholpen.</p></div>
 							</div>
-							<button type="button" class="btn btn-outline" id="add-review">Review toevoegen</button>
+							<button type="button" class="btn btn-outline add-review" id="add-review"><span aria-hidden="true">＋</span> Review toevoegen</button>
 						</div>
-						<div id="review-list" class="review-edit-list"></div>
-						<button type="button" class="btn btn-primary section-save" data-save-section="reviews">Reviews opslaan</button>
+						<p class="admin-hint">Maximaal 20 reviews. Verwijderde reviews verdwijnen zodra je opslaat.</p>
+						<div id="review-list" class="review-edit-list" data-edit-scope="reviews"></div>
+						<div class="section-footer"><span class="section-state" data-save-state="reviews">Opgeslagen</span><button type="button" class="btn btn-primary section-save" data-save-section="reviews" data-save-target="reviews">Reviews opslaan <span aria-hidden="true">→</span></button></div>
 					</section>
-				</form>
+						</form>
+					</div>
+				</div>
 			</div>
 		</main>
 		<Footer />
@@ -96,15 +149,35 @@ import { SITE_TITLE } from '../consts';
 	const status = document.querySelector<HTMLElement>('#admin-status')!;
 	const reviewList = document.querySelector<HTMLElement>('#review-list')!;
 
+	function setSectionState(scope: string, state: 'saved' | 'dirty' | 'error'): void {
+		const indicator = document.querySelector<HTMLElement>(`[data-save-state="${scope}"]`);
+		if (!indicator) return;
+		indicator.dataset.state = state;
+		indicator.textContent = state === 'saved' ? 'Opgeslagen' : state === 'dirty' ? 'Niet opgeslagen' : 'Opslaan mislukt';
+	}
+
 	async function saveSection(
 		section: 'contact' | 'photos' | 'reviews' | 'service',
 		value: unknown,
+		scope = section,
 	): Promise<void> {
+		const editScope = form.querySelector<HTMLElement>(`[data-edit-scope="${scope}"]`);
+		const invalidField = editScope?.querySelector<HTMLInputElement | HTMLTextAreaElement>(':invalid');
+		if (invalidField) {
+			invalidField.reportValidity();
+			return;
+		}
+
 		status.textContent = '';
 		status.dataset.state = '';
 		const saveButtons = document.querySelectorAll<HTMLButtonElement>('.section-save');
 		saveButtons.forEach((saveButton) => { saveButton.disabled = true; });
 		try {
+			const indicator = document.querySelector<HTMLElement>(`[data-save-state="${scope}"]`);
+			if (indicator) {
+				indicator.dataset.state = 'saving';
+				indicator.textContent = 'Opslaan…';
+			}
 			const response = await fetch('/api/content', {
 				method: 'PATCH',
 				headers: { 'Content-Type': 'application/json' },
@@ -114,13 +187,22 @@ import { SITE_TITLE } from '../consts';
 			if (!response.ok) throw new Error(result.error ?? 'Opslaan is mislukt.');
 			status.textContent = 'Opgeslagen. Deze wijzigingen zijn nu zichtbaar op de website.';
 			status.dataset.state = 'success';
+			setSectionState(scope, 'saved');
 		} catch (error) {
 			status.textContent = error instanceof Error ? error.message : 'Opslaan is mislukt.';
 			status.dataset.state = 'error';
+			setSectionState(scope, 'error');
 		} finally {
 			saveButtons.forEach((saveButton) => { saveButton.disabled = false; });
 		}
 	}
+
+	form.addEventListener('input', (event) => {
+		const target = event.target;
+		if (!(target instanceof HTMLElement)) return;
+		const scope = target.closest<HTMLElement>('[data-edit-scope]')?.dataset.editScope;
+		if (scope) setSectionState(scope, 'dirty');
+	});
 
 	function field(name: string): string {
 		return (form.elements.namedItem(name) as HTMLInputElement).value.trim();
@@ -145,8 +227,17 @@ import { SITE_TITLE } from '../consts';
 			const input = card.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-field="${key}"]`)!;
 			input.value = String(review[key]);
 		}
-		card.querySelector('button')!.addEventListener('click', () => card.remove());
+		card.querySelector('button')!.addEventListener('click', () => {
+			card.remove();
+			updateReviewCount();
+			setSectionState('reviews', 'dirty');
+		});
 		reviewList.append(card);
+		updateReviewCount();
+	}
+
+	function updateReviewCount(): void {
+		document.querySelector('#review-count')!.textContent = String(reviewList.children.length);
 	}
 
 	async function loadContent(): Promise<void> {
@@ -162,6 +253,7 @@ import { SITE_TITLE } from '../consts';
 			throw new Error(result.error ?? 'Website-inhoud kon niet worden geladen.');
 		}
 		const content = await response.json() as SiteContent;
+		document.querySelector('#service-count')!.textContent = String(content.services.length);
 		for (const [name, value] of Object.entries({
 			email: content.contact.email,
 			phone: content.contact.phone,
@@ -182,6 +274,9 @@ import { SITE_TITLE } from '../consts';
 		}
 		reviewList.replaceChildren();
 		content.reviews.forEach(addReview);
+		for (const scope of ['contact', 'photos', 'reviews', ...content.services.map((service) => service.id)]) {
+			setSectionState(scope, 'saved');
+		}
 	}
 
 	for (const name of ['standing', 'teaching']) {
@@ -197,6 +292,7 @@ import { SITE_TITLE } from '../consts';
 			return;
 		}
 		addReview();
+		setSectionState('reviews', 'dirty');
 	});
 
 	document.querySelector('#logout-button')!.addEventListener('click', async () => {
@@ -220,7 +316,7 @@ import { SITE_TITLE } from '../consts';
 				title: section.querySelector<HTMLInputElement>('[data-field="title"]')!.value.trim(),
 				description: section.querySelector<HTMLTextAreaElement>('[data-field="description"]')!.value.trim(),
 				price: section.querySelector<HTMLInputElement>('[data-field="price"]')!.value.trim(),
-			});
+			}, section.dataset.serviceId);
 		});
 	});
 
@@ -248,33 +344,140 @@ import { SITE_TITLE } from '../consts';
 </script>
 
 <style>
-	.admin-page { min-height: 65vh; }
-	.admin-heading, .admin-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-	.admin-heading { margin-bottom: 2rem; }
-	.admin-heading h1 { margin-bottom: 0.4rem; }
-	.admin-heading p, .admin-hint { color: var(--text-mid); margin: 0; }
-	.admin-form { display: grid; gap: 1.5rem; }
-	.admin-card { padding: clamp(1.25rem, 3vw, 2rem); }
-	.admin-card h2 { margin: 0 0 1rem; }
+	.admin-page { max-width: 1440px; min-height: 65vh; padding: 2.5rem 1.5rem 5rem; }
+	.admin-wrap { max-width: 1320px; margin: 0 auto; }
+	.admin-hero {
+		position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem;
+		overflow: hidden; min-height: 270px; padding: clamp(2rem, 5vw, 3.5rem);
+		border-radius: 28px; color: white; background: linear-gradient(118deg, #03045e 0%, #075985 58%, #0096c7 100%);
+		box-shadow: 0 18px 48px rgba(3,4,94,0.17);
+	}
+	.admin-hero-copy, .admin-hero-actions { position: relative; z-index: 1; }
+	.admin-eyebrow { display: flex; align-items: center; gap: 0.6rem; color: #b6f0ff; font-size: 0.75rem; font-weight: 900; letter-spacing: 0.16em; }
+	.live-dot, .save-hint-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #54e6b1; box-shadow: 0 0 0 4px rgba(84,230,177,0.15); }
+	.admin-hero h1 { margin: 1rem 0 0.7rem; color: white; font-family: "Nunito", sans-serif; font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 900; letter-spacing: -0.045em; line-height: 1.08; }
+	.admin-hero h1 span { color: #8fe6f5; }
+	.admin-hero-copy p { max-width: 560px; margin: 0; color: rgba(255,255,255,0.77); font-size: 1rem; }
+	.admin-hero-actions { display: flex; align-items: center; gap: 0.8rem; }
+	.preview-link, .logout-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0.65rem 1rem; border: 1px solid rgba(255,255,255,0.34); border-radius: 999px; color: white; background: rgba(255,255,255,0.1); font: inherit; font-size: 0.88rem; font-weight: 800; text-decoration: none; cursor: pointer; transition: background 0.2s, transform 0.2s; }
+	.preview-link:hover, .logout-button:hover { color: white; background: rgba(255,255,255,0.2); transform: translateY(-1px); }
+	.hero-decoration { position: absolute; right: 12%; bottom: -180px; width: 420px; height: 420px; border: 1px solid rgba(255,255,255,0.11); border-radius: 50%; }
+	.hero-decoration span { position: absolute; inset: 36px; border: 1px solid rgba(255,255,255,0.11); border-radius: 50%; }
+	.hero-decoration span:nth-child(2) { inset: 78px; }
+	.hero-decoration span:nth-child(3) { inset: 120px; background: rgba(255,255,255,0.045); }
+	.dashboard-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.25rem 0 2.25rem; }
+	.stat-card { display: flex; align-items: center; gap: 1rem; min-height: 96px; padding: 1.15rem 1.35rem; border: 1px solid #e6eef4; border-radius: 16px; background: white; box-shadow: 0 5px 18px rgba(14,48,74,0.045); }
+	.stat-icon { display: grid; width: 46px; height: 46px; flex: 0 0 46px; place-items: center; border-radius: 14px; font-size: 1.35rem; font-weight: 900; }
+	.service-icon { color: #087caa; background: #e5f7fc; }
+	.review-icon { color: #b07808; background: #fff5d8; }
+	.photo-icon { color: #6853bb; background: #f0edff; }
+	.stat-card div { display: grid; line-height: 1.35; }
+	.stat-card strong { color: var(--ocean-deep); font-size: 1.45rem; font-weight: 900; }
+	.stat-card div span { color: var(--text-light); font-size: 0.82rem; font-weight: 700; }
+	.admin-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; gap: clamp(1.5rem, 4vw, 3.5rem); }
+	.admin-sidebar { position: sticky; top: 100px; }
+	.sidebar-title, .content-kicker { margin: 0 0 0.8rem; color: #8ca3b5; font-size: 0.7rem; font-weight: 900; letter-spacing: 0.13em; }
+	.admin-nav { display: grid; gap: 0.3rem; }
+	.admin-nav-link { display: grid; grid-template-columns: 30px 1fr 16px; align-items: center; gap: 0.5rem; min-height: 46px; padding: 0.55rem 0.7rem; border-radius: 10px; color: var(--text-mid); font-size: 0.86rem; font-weight: 800; transition: color 0.2s, background 0.2s; }
+	.admin-nav-link:hover { color: var(--ocean); background: #edf9fc; }
+	.nav-number { color: #9eb4c3; font-size: 0.68rem; font-weight: 900; }
+	.nav-arrow { opacity: 0; transform: translateX(-3px); transition: 0.2s; }
+	.admin-nav-link:hover .nav-arrow { opacity: 1; transform: translateX(0); }
+	.sidebar-tip { margin-top: 2rem; padding: 1rem; border: 1px solid #dceff5; border-radius: 14px; background: linear-gradient(145deg, #f3fbfd, #fff); }
+	.tip-icon { display: grid; width: 28px; height: 28px; margin-bottom: 0.65rem; place-items: center; border-radius: 9px; color: #087caa; background: #dff5fb; }
+	.sidebar-tip strong { display: block; color: var(--ocean-deep); font-size: 0.85rem; }
+	.sidebar-tip p { margin: 0.3rem 0 0; color: var(--text-light); font-size: 0.76rem; line-height: 1.55; }
+	.admin-content-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin: 0 0 1.25rem; }
+	.content-kicker { display: block; margin-bottom: 0.25rem; color: var(--ocean); }
+	.admin-content-heading h2 { margin: 0; font-family: "Nunito", sans-serif; font-size: 1.7rem; font-weight: 900; letter-spacing: -0.03em; }
+	.save-hint { display: flex; align-items: center; gap: 0.55rem; padding-bottom: 0.25rem; color: var(--text-light); font-size: 0.77rem; font-weight: 800; }
+	.save-hint-dot { width: 7px; height: 7px; flex-basis: 7px; box-shadow: none; }
+	.admin-form { display: grid; gap: 1.15rem; }
+	.admin-card { padding: clamp(1.2rem, 2.5vw, 1.8rem); border: 1px solid #e5edf3; border-radius: 18px; box-shadow: 0 7px 24px rgba(14,48,74,0.055); scroll-margin-top: 100px; }
+	.admin-card:hover { transform: none; box-shadow: 0 7px 24px rgba(14,48,74,0.07); }
+	.section-title-row { display: flex; align-items: center; gap: 0.85rem; min-width: 0; margin-bottom: 1.3rem; }
+	.section-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 13px; color: #087caa; background: #e6f7fb; font-size: 0.74rem; font-weight: 900; }
+	.section-title-row h2, .admin-section-heading h2 { margin: 0; font-family: "Nunito", sans-serif; font-size: 1.14rem; font-weight: 900; }
+	.section-description { margin: 0.15rem 0 0; color: var(--text-light); font-size: 0.79rem; line-height: 1.45; }
+	.section-state { margin-left: auto; color: #638295; font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
+	.section-state[data-state="dirty"] { color: #a36306; }
+	.section-state[data-state="saving"] { color: var(--ocean); }
+	.section-state[data-state="error"] { color: #b42318; }
 	.admin-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-	.admin-fields label { display: grid; gap: 0.4rem; font-weight: 700; color: var(--text-mid); }
-	.admin-fields input, .admin-fields textarea { width: 100%; padding: 0.75rem; border: 1px solid var(--mist); border-radius: var(--radius-sm); font: inherit; color: var(--text-dark); }
-	.admin-fields input:focus, .admin-fields textarea:focus { outline: 2px solid var(--sky); border-color: var(--sky); }
-	.photo-preview { display: block; width: 100%; max-height: 180px; object-fit: cover; border-radius: var(--radius-sm); background: var(--off-white); }
-	.service-edit-grid, .review-edit-list { display: grid; gap: 1rem; margin-top: 1rem; }
-	.service-edit-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-	.service-edit, .review-edit { min-width: 0; padding: 1rem; border: 1px solid var(--mist); border-radius: var(--radius-sm); }
-	.service-edit legend, .review-edit legend { padding: 0 0.4rem; font-weight: 800; color: var(--ocean-deep); }
+	.admin-fields label, .service-edit label { display: grid; align-content: start; gap: 0.4rem; min-width: 0; color: var(--text-mid); font-size: 0.82rem; font-weight: 800; }
+	.admin-fields label small { color: #91a6b5; font-size: 0.7rem; font-weight: 600; }
+	.admin-fields input, .admin-fields textarea, .service-edit input, .service-edit textarea { width: 100%; min-width: 0; padding: 0.72rem 0.8rem; border: 1px solid #dce7ee; border-radius: 9px; background: #fbfdfe; color: var(--text-dark); font: inherit; font-size: 0.9rem; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
+	.admin-fields input:focus, .admin-fields textarea:focus, .service-edit input:focus, .service-edit textarea:focus { outline: 0; border-color: var(--sky); background: white; box-shadow: 0 0 0 3px rgba(0,180,216,0.12); }
+	.admin-fields textarea, .service-edit textarea { min-height: 96px; resize: vertical; }
+	.section-footer, .service-footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #edf2f6; }
+	.section-footer > span:first-child { color: #91a6b5; font-size: 0.73rem; font-weight: 700; }
+	.section-save { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 42px; padding: 0.6rem 1rem; border-radius: 10px; font-size: 0.82rem; white-space: nowrap; }
+	.section-save:disabled { opacity: 0.62; cursor: wait; transform: none; }
+	.admin-hint { margin: -0.6rem 0 1rem; color: var(--text-light); font-size: 0.78rem; }
+	.photo-preview-frame { position: relative; overflow: hidden; height: 190px; border-radius: 12px; background: #e8f4f8; }
+	.photo-preview { display: block; width: 100%; height: 100%; object-fit: cover; }
+	.photo-preview-frame > span { position: absolute; left: 0.7rem; bottom: 0.7rem; padding: 0.25rem 0.55rem; border-radius: 5px; color: white; background: rgba(3,4,94,0.68); font-size: 0.62rem; font-weight: 900; letter-spacing: 0.1em; }
+	.service-edit-grid, .review-edit-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; margin-top: 1rem; }
+	.service-edit, .review-edit { min-width: 0; margin: 0; padding: 1rem; border: 1px solid #e4edf3; border-radius: 13px; background: #fcfeff; }
+	.service-edit legend, .review-edit legend { padding: 0 0.35rem; color: var(--ocean-deep); font-size: 0.79rem; font-weight: 900; }
+	.service-edit legend { display: flex; align-items: center; gap: 0.4rem; }
+	.service-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sky); }
+	.service-edit label { margin-top: 0.7rem; }
+	.service-edit label > span { font-size: 0.73rem; }
+	.service-edit input, .service-edit textarea { padding: 0.62rem; font-size: 0.8rem; }
+	.service-edit textarea { min-height: 108px; }
+	.service-footer { align-items: flex-end; flex-direction: column; gap: 0.3rem; margin-top: 0.8rem; padding-top: 0.7rem; }
+	.service-footer .section-state { margin: 0; align-self: flex-start; }
+	.service-footer .section-save { width: 100%; }
+	.admin-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+	.admin-section-heading .section-title-row { margin: 0; }
+	.admin-section-heading .section-description { max-width: 460px; }
+	.add-review { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 40px; padding: 0.5rem 0.8rem; border: 1px solid #cfe7f0; border-radius: 9px; color: var(--ocean); background: #f1fbfe; font-size: 0.8rem; white-space: nowrap; }
+	.add-review:hover { color: var(--ocean-deep); background: #e5f7fc; transform: translateY(-1px); }
+	.review-edit-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.review-edit .admin-fields { grid-template-columns: 1fr; }
 	.review-text-field { grid-column: 1 / -1; }
-	.remove-review { margin-top: 0.75rem; color: #b42318; background: none; border: 0; cursor: pointer; font: inherit; font-weight: 700; }
-	.admin-status { min-height: 1.5rem; margin-bottom: 1rem; font-weight: 700; }
-	.admin-status[data-state="success"] { color: #15803d; }
-	.admin-status[data-state="error"] { color: #b42318; }
-	.section-save { margin-top: 1rem; }
-	@media (max-width: 680px) {
-		.admin-heading, .admin-section-heading { align-items: flex-start; flex-direction: column; }
-		.admin-fields { grid-template-columns: 1fr; }
-		.service-edit-grid { grid-template-columns: 1fr; }
+	.remove-review { margin-top: 0.75rem; padding: 0; color: #b42318; background: none; border: 0; cursor: pointer; font: inherit; font-size: 0.76rem; font-weight: 800; }
+	.remove-review:hover { text-decoration: underline; }
+	.admin-status { min-height: 0; margin: 0; font-size: 0.82rem; font-weight: 800; }
+	.admin-status:not(:empty) { margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 9px; background: #edf8fb; }
+	.admin-status[data-state="success"] { color: #12663b; background: #eaf8ef; }
+	.admin-status[data-state="error"] { color: #a12622; background: #fff0ef; }
+	@media (max-width: 900px) {
+		.admin-layout { grid-template-columns: 1fr; gap: 1.25rem; }
+		.admin-sidebar { position: static; }
+		.sidebar-title, .sidebar-tip { display: none; }
+		.admin-nav { display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.25rem 0 0.5rem; }
+		.admin-nav-link { flex: 0 0 auto; grid-template-columns: 24px auto; min-height: 40px; border: 1px solid #e4edf3; background: white; }
+		.nav-arrow { display: none; }
+		.service-edit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	}
+	@media (max-width: 620px) {
+		.admin-page { padding: 1.2rem 1rem 3rem; }
+		.admin-hero { min-height: 0; flex-direction: column; gap: 1.2rem; padding: 1.5rem; border-radius: 20px; }
+		.admin-hero h1 { font-size: 2rem; }
+		.admin-hero-actions { width: 100%; }
+		.admin-hero-actions > * { flex: 1; }
+		.hero-decoration { right: -200px; bottom: -220px; }
+		.dashboard-stats { gap: 0.5rem; margin: 0.85rem 0 1.25rem; }
+		.stat-card { min-height: 82px; flex-direction: column; align-items: flex-start; gap: 0.35rem; padding: 0.7rem; }
+		.stat-icon { display: none; }
+		.stat-card strong { font-size: 1.15rem; }
+		.stat-card div span { font-size: 0.65rem; }
+		.admin-content-heading { align-items: flex-start; flex-direction: column; gap: 0.3rem; }
+		.admin-content-heading h2 { font-size: 1.45rem; }
+		.admin-card { padding: 1rem; border-radius: 14px; }
+		.section-title-row { gap: 0.65rem; }
+		.section-icon { width: 36px; height: 36px; flex-basis: 36px; border-radius: 11px; }
+		.section-title-row h2, .admin-section-heading h2 { font-size: 1rem; }
+		.section-state { font-size: 0.65rem; }
+		.admin-fields, .service-edit-grid, .review-edit-list { grid-template-columns: 1fr; }
+		.admin-section-heading { align-items: flex-start; flex-direction: column; }
+		.admin-section-heading .section-title-row { align-items: flex-start; }
+		.section-footer { align-items: stretch; flex-direction: column; }
+		.section-footer .section-save { width: 100%; }
+		.service-footer { align-items: stretch; }
+		.service-footer .section-state { align-self: flex-start; }
 		.review-text-field { grid-column: auto; }
 	}
 </style>
