@@ -90,7 +90,7 @@ Gebruik een uniek, sterk wachtwoord voor `ADMIN_PASSWORD` en een aparte lange, w
 Na het samenvoegen van de workflow naar `main` kun je deployen vanaf de GitHub-website:
 
 1. Maak in Cloudflare onder **Storage & databases → D1 SQL Database** een database met de naam `coachingstroomopwaarts-content`. Bewaar de database-ID en account-ID.
-2. Maak onder **Storage & databases → R2 object storage** een bucket met de naam `coachingstroomopwaarts-media`.
+2. Open **Storage & databases → R2 object storage**. Als R2 nog niet is ingeschakeld, schakel het daar eerst in en voltooi de setup. Maak daarna een bucket met de naam `coachingstroomopwaarts-media`.
 3. Maak in Cloudflare onder **My Profile → API Tokens** een token met **Account → Workers Scripts → Edit**, **Account → D1 → Edit**, **Account → Workers R2 Storage → Edit** en **Account → Account Settings → Read**.
 4. Open in GitHub **Settings → Secrets and variables → Actions**. Voeg als repository variables `CLOUDFLARE_ACCOUNT_ID` en `CLOUDFLARE_D1_DATABASE_ID` toe. Voeg als repository secrets `CLOUDFLARE_API_TOKEN`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` en `ADMIN_SESSION_SECRET` toe.
 5. Open **Actions → Deploy to Cloudflare → Run workflow**.
