@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { hasAdminSession } from '../../lib/admin-session';
-import { isSiteContent, readSiteContent } from '../../lib/site-content';
+import { isSiteContent, maxServices, readSiteContent } from '../../lib/site-content';
 
 export const prerender = false;
 
@@ -63,11 +63,86 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
 			case 'reviews':
 				updated = { ...current, reviews: body.value };
 				break;
+			case 'review':
+				if (
+					!isRecord(body.value)
+					|| typeof body.value.index !== 'number'
+					|| !Number.isInteger(body.value.index)
+					|| typeof body.value.action !== 'string'
+				) {
+					return Response.json({ error: 'Ongeldige reviewwijziging.' }, { status: 400 });
+				}
+				if (body.value.action === 'save' && isRecord(body.value.review)) {
+					const index = body.value.index;
+					if (index < 0 || index > current.reviews.length || index >= 20) {
+						return Response.json({ error: 'Deze review bestaat niet meer.' }, { status: 409 });
+					}
+					const reviews: unknown[] = [...current.reviews];
+					if (index === reviews.length) reviews.push(body.value.review);
+					else reviews[index] = body.value.review;
+					updated = { ...current, reviews };
+				} else if (body.value.action === 'delete') {
+					const index = body.value.index;
+					if (index < 0 || index >= current.reviews.length) {
+						return Response.json({ error: 'Deze review bestaat niet meer.' }, { status: 409 });
+					}
+					updated = { ...current, reviews: current.reviews.filter((_, reviewIndex) => reviewIndex !== index) };
+				} else {
+					return Response.json({ error: 'Ongeldige reviewwijziging.' }, { status: 400 });
+				}
+				break;
 			case 'service':
-				if (!isRecord(body.value) || typeof body.value.id !== 'string') {
+				if (!isRecord(body.value)) {
 					return Response.json({ error: 'Ongeldige dienst.' }, { status: 400 });
 				}
 				const serviceUpdate = body.value;
+				if (serviceUpdate.action === 'add') {
+					if (!isRecord(serviceUpdate.service)) {
+						return Response.json({ error: 'Ongeldige dienst.' }, { status: 400 });
+					}
+					if (current.services.length >= maxServices) {
+						return Response.json({ error: `Je kunt maximaal ${maxServices} diensten toevoegen.` }, { status: 400 });
+					}
+					updated = { ...current, services: [...current.services, serviceUpdate.service] };
+					break;
+				}
+				if (serviceUpdate.action === 'reorder') {
+					if (!Array.isArray(serviceUpdate.ids)) {
+						return Response.json({ error: 'De volgorde van diensten is ongeldig.' }, { status: 400 });
+					}
+					const ids: unknown[] = serviceUpdate.ids;
+					if (
+						ids.length !== current.services.length
+						|| ids.some((id) => typeof id !== 'string')
+						|| new Set(ids).size !== current.services.length
+						|| ids.some((id) => !current.services.some((service) => service.id === id))
+					) {
+						return Response.json({ error: 'De volgorde van diensten is ongeldig.' }, { status: 400 });
+					}
+					const reordered: typeof current.services = [];
+					for (const id of ids) {
+						const service = current.services.find((item) => item.id === id);
+						if (service) reordered.push(service);
+					}
+					if (reordered.length !== current.services.length) {
+						return Response.json({ error: 'De volgorde van diensten is ongeldig.' }, { status: 400 });
+					}
+					updated = { ...current, services: reordered };
+					break;
+				}
+				if (typeof serviceUpdate.id !== 'string') {
+					return Response.json({ error: 'Ongeldige dienst.' }, { status: 400 });
+				}
+				if (serviceUpdate.action === 'delete') {
+					if (current.services.length <= 1) {
+						return Response.json({ error: 'Er moet minstens één dienst op de website blijven.' }, { status: 400 });
+					}
+					if (!current.services.some((service) => service.id === serviceUpdate.id)) {
+						return Response.json({ error: 'Onbekende dienst.' }, { status: 404 });
+					}
+					updated = { ...current, services: current.services.filter((service) => service.id !== serviceUpdate.id) };
+					break;
+				}
 				if (!current.services.some((service) => service.id === serviceUpdate.id)) {
 					return Response.json({ error: 'Onbekende dienst.' }, { status: 400 });
 				}

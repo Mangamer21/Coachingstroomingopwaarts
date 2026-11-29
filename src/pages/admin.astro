@@ -80,24 +80,43 @@ import { SITE_TITLE } from '../consts';
 					</section>
 
 					<section class="admin-card card" id="services">
-						<div class="section-title-row">
-							<span class="section-icon" aria-hidden="true">02</span>
-							<div><h2>Diensten en prijzen</h2><p class="section-description">Pas elk aanbod afzonderlijk aan.</p></div>
+						<div class="admin-section-heading">
+							<div class="section-title-row">
+								<span class="section-icon" aria-hidden="true">02</span>
+								<div><h2>Diensten en prijzen</h2><p class="section-description">Voeg aanbod toe, pas het aan of wijzig de volgorde.</p></div>
+							</div>
+							<button type="button" class="btn btn-outline add-review" id="add-service" disabled><span aria-hidden="true">＋</span> Dienst toevoegen</button>
 						</div>
-						<div class="service-edit-grid">
-							{[
-								['children', 'Zwemles kinderen'],
-								['adults', 'Zwemles volwassenen'],
-								['technique', 'Techniektraining'],
-							].map(([id, title]) => (
-								<fieldset class="service-edit" data-service-id={id} data-edit-scope={id}>
-									<legend><span class="service-dot"></span>{title}</legend>
-									<span class="section-state" data-save-state={id}>Opgeslagen</span>
-									<label><span>Naam dienst</span><input data-field="title" required maxlength="100" /><button type="button" class="field-save section-save" data-save-service-field="title">Naam opslaan</button></label>
-									<label><span>Korte omschrijving</span><textarea data-field="description" rows="3" required maxlength="1000"></textarea><button type="button" class="field-save section-save" data-save-service-field="description">Omschrijving opslaan</button></label>
-									<label><span>Prijs</span><input data-field="price" required maxlength="80" placeholder="Bijv. € 35 per les" /><button type="button" class="field-save section-save" data-save-service-field="price">Prijs opslaan</button></label>
-								</fieldset>
-							))}
+						<p class="admin-hint">Maximaal 12 diensten. Verwijderen en verplaatsen wordt direct opgeslagen.</p>
+						<div class="section-footer service-list-tools">
+							<span class="section-state" data-save-state="services">Opgeslagen</span>
+						</div>
+						<div class="service-edit-grid" id="service-list" data-edit-scope="services"></div>
+						<template id="service-template">
+							<fieldset class="service-edit">
+								<legend><span class="service-dot"></span><span data-service-title></span><span class="section-state" data-save-state></span></legend>
+								<div class="service-controls">
+									<button type="button" class="field-save" data-service-move="up">Omhoog</button>
+									<button type="button" class="field-save" data-service-move="down">Omlaag</button>
+									<button type="button" class="remove-review" data-service-delete>Verwijderen</button>
+								</div>
+								<label><span>Naam dienst</span><input data-field="title" required maxlength="100" /><button type="button" class="field-save section-save" data-save-service-field="title">Naam opslaan</button></label>
+								<label><span>Korte omschrijving</span><textarea data-field="description" rows="3" required maxlength="1000"></textarea><button type="button" class="field-save section-save" data-save-service-field="description">Omschrijving opslaan</button></label>
+								<label><span>Prijs</span><input data-field="price" required maxlength="80" placeholder="Bijv. € 35 per les" /><button type="button" class="field-save section-save" data-save-service-field="price">Prijs opslaan</button></label>
+							</fieldset>
+						</template>
+						<template id="new-service-template">
+							<fieldset class="service-edit new-service-edit">
+								<legend><span class="service-dot"></span>Nieuwe dienst</legend>
+								<label><span>Naam dienst</span><input data-new-field="title" required maxlength="100" /></label>
+								<label><span>Korte omschrijving</span><textarea data-new-field="description" rows="3" required maxlength="1000"></textarea></label>
+								<label><span>Prijs</span><input data-new-field="price" required maxlength="80" placeholder="Bijv. € 35 per les" /></label>
+								<div class="service-footer">
+									<button type="button" class="field-save section-save" data-service-add-save>Dienst opslaan</button>
+									<button type="button" class="remove-review" data-service-add-cancel>Annuleren</button>
+								</div>
+							</fieldset>
+						</template>
 						</div>
 					</section>
 
@@ -131,9 +150,8 @@ import { SITE_TITLE } from '../consts';
 							</div>
 							<button type="button" class="btn btn-outline add-review" id="add-review"><span aria-hidden="true">＋</span> Review toevoegen</button>
 						</div>
-						<p class="admin-hint">Maximaal 20 reviews. Verwijderde reviews verdwijnen zodra je opslaat.</p>
+						<p class="admin-hint">Maximaal 20 reviews. Sla elke review afzonderlijk op.</p>
 						<div id="review-list" class="review-edit-list" data-edit-scope="reviews"></div>
-						<div class="section-footer"><span class="section-state" data-save-state="reviews">Opgeslagen</span><button type="button" class="btn btn-primary section-save" data-save-section="reviews" data-save-target="reviews">Reviews opslaan <span aria-hidden="true">→</span></button></div>
 					</section>
 						</form>
 					</div>
@@ -150,6 +168,8 @@ import { SITE_TITLE } from '../consts';
 	const form = document.querySelector<HTMLFormElement>('#content-form')!;
 	const status = document.querySelector<HTMLElement>('#admin-status')!;
 	const reviewList = document.querySelector<HTMLElement>('#review-list')!;
+	const serviceList = document.querySelector<HTMLElement>('#service-list')!;
+	let content: SiteContent | undefined;
 
 	function setSectionState(scope: string, state: 'saved' | 'dirty' | 'error'): void {
 		const indicator = document.querySelector<HTMLElement>(`[data-save-state="${scope}"]`);
@@ -159,23 +179,26 @@ import { SITE_TITLE } from '../consts';
 	}
 
 	async function saveSection(
-		section: 'contact' | 'photos' | 'reviews' | 'service',
+		section: 'contact' | 'photos' | 'review' | 'service',
 		value: unknown,
 		scope = section,
 		fieldToValidate?: HTMLInputElement | HTMLTextAreaElement,
-	): Promise<void> {
+		validateScope = true,
+	): Promise<boolean> {
 		const editScope = form.querySelector<HTMLElement>(`[data-edit-scope="${scope}"]`);
 		const invalidField = fieldToValidate
 			? (fieldToValidate.matches(':invalid') ? fieldToValidate : null)
-			: editScope?.querySelector<HTMLInputElement | HTMLTextAreaElement>(':invalid');
+			: validateScope ? editScope?.querySelector<HTMLInputElement | HTMLTextAreaElement>(':invalid') : null;
 		if (invalidField) {
 			invalidField.reportValidity();
-			return;
+			return false;
 		}
 
 		status.textContent = '';
 		status.dataset.state = '';
-		const saveButtons = document.querySelectorAll<HTMLButtonElement>('.section-save');
+		const saveButtons = document.querySelectorAll<HTMLButtonElement>(
+			'.section-save, .review-save, .review-delete, [data-service-move], [data-service-delete], #add-service',
+		);
 		saveButtons.forEach((saveButton) => { saveButton.disabled = true; });
 		try {
 			const indicator = document.querySelector<HTMLElement>(`[data-save-state="${scope}"]`);
@@ -193,10 +216,12 @@ import { SITE_TITLE } from '../consts';
 			status.textContent = 'Opgeslagen. Deze wijzigingen zijn nu zichtbaar op de website.';
 			status.dataset.state = 'success';
 			setSectionState(scope, 'saved');
+			return true;
 		} catch (error) {
 			status.textContent = error instanceof Error ? error.message : 'Opslaan is mislukt.';
 			status.dataset.state = 'error';
 			setSectionState(scope, 'error');
+			return false;
 		} finally {
 			saveButtons.forEach((saveButton) => { saveButton.disabled = false; });
 		}
@@ -211,9 +236,11 @@ import { SITE_TITLE } from '../consts';
 
 	form.addEventListener('submit', (event) => event.preventDefault());
 
-	function addReview(review = { name: '', subtitle: '', text: '', rating: 5 }): void {
+	function addReview(review = { name: '', subtitle: '', text: '', rating: 5 }, index = reviewList.children.length): void {
 		const card = document.createElement('fieldset');
 		card.className = 'review-edit';
+		card.dataset.reviewIndex = String(index);
+		card.dataset.reviewSaved = String(index < (content?.reviews.length ?? 0));
 		card.innerHTML = `
 			<legend>Review</legend>
 			<div class="admin-fields">
@@ -222,23 +249,53 @@ import { SITE_TITLE } from '../consts';
 				<label>Beoordeling (1–5)<input data-field="rating" type="number" min="1" max="5" required></label>
 				<label class="review-text-field">Tekst<textarea data-field="text" rows="3" required maxlength="500"></textarea></label>
 			</div>
-			<button type="button" class="remove-review">Verwijder review</button>
+			<div class="review-actions">
+				<button type="button" class="field-save section-save review-save" data-review-save>Review opslaan</button>
+				<button type="button" class="remove-review review-delete" data-review-delete>Verwijderen</button>
+			</div>
 		`;
 		for (const key of ['name', 'subtitle', 'text', 'rating'] as const) {
 			const input = card.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-field="${key}"]`)!;
 			input.value = String(review[key]);
 		}
-		card.querySelector('button')!.addEventListener('click', () => {
-			card.remove();
-			updateReviewCount();
-			setSectionState('reviews', 'dirty');
-		});
 		reviewList.append(card);
 		updateReviewCount();
 	}
 
 	function updateReviewCount(): void {
 		document.querySelector('#review-count')!.textContent = String(reviewList.children.length);
+	}
+
+	function renderServices(services: SiteContent['services']): void {
+		const template = document.querySelector<HTMLTemplateElement>('#service-template')!;
+		const currentValues = new Map<string, Partial<SiteContent['services'][number]>>();
+		serviceList.querySelectorAll<HTMLElement>('[data-service-id]').forEach((section) => {
+			const id = section.dataset.serviceId;
+			if (!id) return;
+			currentValues.set(id, {
+				title: section.querySelector<HTMLInputElement>('[data-field="title"]')!.value,
+				description: section.querySelector<HTMLTextAreaElement>('[data-field="description"]')!.value,
+				price: section.querySelector<HTMLInputElement>('[data-field="price"]')!.value,
+			});
+		});
+		serviceList.replaceChildren();
+		for (const [index, service] of services.entries()) {
+			const section = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+			section.dataset.serviceId = service.id;
+			section.dataset.editScope = service.id;
+			section.querySelector<HTMLElement>('[data-service-title]')!.textContent = service.title;
+			section.querySelector<HTMLElement>('[data-save-state]')!.dataset.saveState = service.id;
+			for (const key of ['title', 'description', 'price'] as const) {
+				section.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-field="${key}"]`)!.value =
+					currentValues.get(service.id)?.[key] ?? service[key];
+			}
+			section.querySelector<HTMLButtonElement>('[data-service-move="up"]')!.disabled = index === 0;
+			section.querySelector<HTMLButtonElement>('[data-service-move="down"]')!.disabled = index === services.length - 1;
+			serviceList.append(section);
+			setSectionState(service.id, 'saved');
+		}
+		document.querySelector('#service-count')!.textContent = String(services.length);
+		(document.querySelector<HTMLButtonElement>('#add-service')!).disabled = services.length >= 12;
 	}
 
 	async function loadContent(): Promise<void> {
@@ -253,8 +310,8 @@ import { SITE_TITLE } from '../consts';
 			const result = await response.json();
 			throw new Error(result.error ?? 'Website-inhoud kon niet worden geladen.');
 		}
-		const content = await response.json() as SiteContent;
-		document.querySelector('#service-count')!.textContent = String(content.services.length);
+		content = await response.json() as SiteContent;
+		renderServices(content.services);
 		for (const [name, value] of Object.entries({
 			email: content.contact.email,
 			phone: content.contact.phone,
@@ -267,15 +324,10 @@ import { SITE_TITLE } from '../consts';
 				document.querySelector<HTMLImageElement>(`#${name}-preview`)!.src = value;
 			}
 		}
-		for (const service of content.services) {
-			const section = form.querySelector<HTMLElement>(`[data-service-id="${service.id}"]`)!;
-			for (const key of ['title', 'description', 'price'] as const) {
-				section.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-field="${key}"]`)!.value = service[key];
-			}
-		}
 		reviewList.replaceChildren();
-		content.reviews.forEach(addReview);
-		for (const scope of ['contact', 'photos', 'reviews', ...content.services.map((service) => service.id)]) {
+		content.reviews.forEach((review, index) => addReview(review, index));
+		document.querySelector('#review-count')!.textContent = String(content.reviews.length);
+		for (const scope of ['contact', 'photos', 'reviews']) {
 			setSectionState(scope, 'saved');
 		}
 	}
@@ -296,6 +348,13 @@ import { SITE_TITLE } from '../consts';
 		setSectionState('reviews', 'dirty');
 	});
 
+	document.querySelector('#add-service')!.addEventListener('click', () => {
+		if (serviceList.querySelector('.new-service-edit')) return;
+		const template = document.querySelector<HTMLTemplateElement>('#new-service-template')!;
+		serviceList.append(template.content.firstElementChild!.cloneNode(true));
+		serviceList.querySelector<HTMLInputElement>('.new-service-edit [data-new-field="title"]')!.focus();
+	});
+
 	document.querySelector('#logout-button')!.addEventListener('click', async () => {
 		await fetch('/api/auth/logout', { method: 'POST' });
 		location.replace('/login');
@@ -309,16 +368,147 @@ import { SITE_TITLE } from '../consts';
 		});
 	});
 
-	document.querySelectorAll<HTMLButtonElement>('[data-save-service-field]').forEach((button) => {
-		const name = button.dataset.saveServiceField!;
-		button.addEventListener('click', () => {
+	form.addEventListener('click', (event) => {
+		const target = event.target;
+		if (!(target instanceof Element)) return;
+		const button = target.closest<HTMLButtonElement>('button');
+		if (!button) return;
+
+		if (button.hasAttribute('data-save-service-field')) {
+			const name = button.dataset.saveServiceField!;
 			const section = button.closest<HTMLElement>('[data-service-id]')!;
 			const input = section.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-field="${name}"]`)!;
 			void saveSection('service', {
 				id: section.dataset.serviceId,
 				[name]: input.value.trim(),
 			}, section.dataset.serviceId, input);
-		});
+			return;
+		}
+
+		if (button.hasAttribute('data-review-save')) {
+			const card = button.closest<HTMLElement>('.review-edit')!;
+			const invalidField = card.querySelector<HTMLInputElement | HTMLTextAreaElement>(':invalid');
+			if (invalidField) {
+				invalidField.reportValidity();
+				return;
+			}
+			const review = {
+				name: card.querySelector<HTMLInputElement>('[data-field="name"]')!.value.trim(),
+				subtitle: card.querySelector<HTMLInputElement>('[data-field="subtitle"]')!.value.trim(),
+				text: card.querySelector<HTMLTextAreaElement>('[data-field="text"]')!.value.trim(),
+				rating: Number(card.querySelector<HTMLInputElement>('[data-field="rating"]')!.value),
+			};
+			const index = Number(card.dataset.reviewIndex);
+			void saveSection('review', { action: 'save', index, review }, 'reviews',
+				card.querySelector<HTMLInputElement>('[data-field="name"]')!, false)
+				.then((saved) => {
+					if (!saved || !content) return;
+					if (index === content.reviews.length) content.reviews.push(review);
+					else content.reviews[index] = review;
+					card.dataset.reviewSaved = 'true';
+				});
+			return;
+		}
+
+		if (button.hasAttribute('data-review-delete')) {
+			const card = button.closest<HTMLElement>('.review-edit')!;
+			if (!window.confirm('Weet je zeker dat je deze review wilt verwijderen?')) return;
+			if (card.dataset.reviewSaved === 'false') {
+				card.remove();
+				updateReviewCount();
+				setSectionState('reviews', 'dirty');
+				return;
+			}
+			const index = Number(card.dataset.reviewIndex);
+			void saveSection('review', { action: 'delete', index }, 'reviews', undefined, false)
+				.then((saved) => {
+					if (!saved || !content) return;
+					content.reviews.splice(index, 1);
+					card.remove();
+					reviewList.querySelectorAll<HTMLElement>('.review-edit').forEach((review, reviewIndex) => {
+						review.dataset.reviewIndex = String(reviewIndex);
+					});
+					updateReviewCount();
+					setSectionState('reviews', 'saved');
+				});
+			return;
+		}
+
+		if (button.hasAttribute('data-service-add-cancel')) {
+			button.closest('.new-service-edit')?.remove();
+			return;
+		}
+
+		if (button.hasAttribute('data-service-add-save')) {
+			const section = button.closest<HTMLElement>('.new-service-edit')!;
+			const invalidField = section.querySelector<HTMLInputElement | HTMLTextAreaElement>(':invalid');
+			if (invalidField) {
+				invalidField.reportValidity();
+				return;
+			}
+			const title = section.querySelector<HTMLInputElement>('[data-new-field="title"]')!.value.trim();
+			const description = section.querySelector<HTMLTextAreaElement>('[data-new-field="description"]')!.value.trim();
+			const price = section.querySelector<HTMLInputElement>('[data-new-field="price"]')!.value.trim();
+			const baseId = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'dienst';
+			const service = { id: `${baseId}-${crypto.randomUUID().slice(0, 8)}`, title, description, price };
+			void saveSection('service', { action: 'add', service }, 'services', undefined, false)
+				.then((saved) => {
+					if (!saved || !content) return;
+					content.services.push(service);
+					renderServices(content.services);
+				});
+			return;
+		}
+
+		if (button.hasAttribute('data-service-delete')) {
+			if (serviceList.querySelector('.new-service-edit')) {
+				status.textContent = 'Sla de nieuwe dienst op of annuleer deze voordat je andere diensten wijzigt.';
+				status.dataset.state = 'error';
+				return;
+			}
+			const section = button.closest<HTMLElement>('[data-service-id]')!;
+			if (!content || content.services.length <= 1) {
+				status.textContent = 'Er moet minstens één dienst op de website blijven.';
+				status.dataset.state = 'error';
+				return;
+			}
+			if (!window.confirm(`Weet je zeker dat je "${section.querySelector('[data-service-title]')!.textContent}" wilt verwijderen?`)) return;
+			void saveSection('service', { action: 'delete', id: section.dataset.serviceId }, 'services', undefined, false)
+				.then((saved) => {
+					if (!saved || !content) return;
+					content.services = content.services.filter((service) => service.id !== section.dataset.serviceId);
+					renderServices(content.services);
+				});
+			return;
+		}
+
+		if (button.hasAttribute('data-service-move')) {
+			if (serviceList.querySelector('.new-service-edit')) {
+				status.textContent = 'Sla de nieuwe dienst op of annuleer deze voordat je andere diensten verplaatst.';
+				status.dataset.state = 'error';
+				return;
+			}
+			const section = button.closest<HTMLElement>('[data-service-id]')!;
+			const sibling = button.dataset.serviceMove === 'up' ? section.previousElementSibling : section.nextElementSibling;
+			if (!sibling || !sibling.hasAttribute('data-service-id')) return;
+			if (button.dataset.serviceMove === 'up') serviceList.insertBefore(section, sibling);
+			else serviceList.insertBefore(sibling, section);
+			const ids = Array.from(
+				serviceList.querySelectorAll<HTMLElement>('[data-service-id]'),
+				(service) => service.dataset.serviceId,
+			).filter((id): id is string => Boolean(id));
+			void saveSection('service', { action: 'reorder', ids }, 'services', undefined, false)
+				.then((saved) => {
+					if (!saved || !content) return;
+					const byId = new Map(content.services.map((service) => [service.id, service]));
+					const reordered = ids.flatMap((id) => {
+						const service = byId.get(id);
+						return service ? [service] : [];
+					});
+					content.services = reordered;
+					renderServices(content.services);
+				});
+		}
 	});
 
 	document.querySelectorAll<HTMLButtonElement>('[data-save-photo]').forEach((button) => {
@@ -327,16 +517,6 @@ import { SITE_TITLE } from '../consts';
 		button.addEventListener('click', () => {
 			void saveSection('photos', { [name]: input.value.trim() }, 'photos', input);
 		});
-	});
-
-	document.querySelector<HTMLButtonElement>('[data-save-section="reviews"]')!.addEventListener('click', () => {
-		const reviews = Array.from(reviewList.querySelectorAll<HTMLElement>('.review-edit')).map((review) => ({
-			name: review.querySelector<HTMLInputElement>('[data-field="name"]')!.value.trim(),
-			subtitle: review.querySelector<HTMLInputElement>('[data-field="subtitle"]')!.value.trim(),
-			text: review.querySelector<HTMLTextAreaElement>('[data-field="text"]')!.value.trim(),
-			rating: Number(review.querySelector<HTMLInputElement>('[data-field="rating"]')!.value),
-		}));
-		void saveSection('reviews', reviews);
 	});
 
 	loadContent().catch((error: unknown) => {
@@ -425,7 +605,12 @@ import { SITE_TITLE } from '../consts';
 	.service-edit, .review-edit { min-width: 0; margin: 0; padding: 1rem; border: 1px solid #e4edf3; border-radius: 13px; background: #fcfeff; }
 	.service-edit legend, .review-edit legend { padding: 0 0.35rem; color: var(--ocean-deep); font-size: 0.79rem; font-weight: 900; }
 	.service-edit legend { display: flex; align-items: center; gap: 0.4rem; }
+	.service-edit legend .section-state { margin-left: auto; font-size: 0.66rem; }
 	.service-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sky); }
+	.service-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.45rem; }
+	.service-controls .field-save { min-height: 29px; }
+	.service-controls .remove-review { margin: 0 0 0 auto; align-self: center; }
+	.service-controls button:disabled { opacity: 0.45; cursor: not-allowed; }
 	.service-edit label { margin-top: 0.7rem; }
 	.service-edit label > span { font-size: 0.73rem; }
 	.service-edit input, .service-edit textarea { padding: 0.62rem; font-size: 0.8rem; }
@@ -443,6 +628,8 @@ import { SITE_TITLE } from '../consts';
 	.review-text-field { grid-column: 1 / -1; }
 	.remove-review { margin-top: 0.75rem; padding: 0; color: #b42318; background: none; border: 0; cursor: pointer; font: inherit; font-size: 0.76rem; font-weight: 800; }
 	.remove-review:hover { text-decoration: underline; }
+	.review-actions { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; margin-top: 0.8rem; }
+	.review-actions .remove-review { margin: 0; }
 	.admin-status { min-height: 0; margin: 0; font-size: 0.82rem; font-weight: 800; }
 	.admin-status:not(:empty) { margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 9px; background: #edf8fb; }
 	.admin-status[data-state="success"] { color: #12663b; background: #eaf8ef; }
