@@ -1,5 +1,6 @@
 ---
 import { SITE_TITLE } from '../consts';
+import ThemeToggle from './ThemeToggle.astro';
 ---
 
 <header id="site-header">
@@ -15,9 +16,12 @@ import { SITE_TITLE } from '../consts';
 			<span class="logo-text">{SITE_TITLE}</span>
 		</a>
 
-		<button class="menu-toggle" id="menu-toggle" aria-label="Menu openen" aria-expanded="false" aria-controls="nav-menu">
-			<span></span><span></span><span></span>
-		</button>
+		<div class="header-controls">
+			<ThemeToggle />
+			<button class="menu-toggle" id="menu-toggle" aria-label="Menu openen" aria-expanded="false" aria-controls="nav-menu">
+				<span></span><span></span><span></span>
+			</button>
+		</div>
 
 		<nav id="nav-menu" role="navigation" aria-label="Hoofdnavigatie">
 			<ul>
@@ -69,10 +73,10 @@ import { SITE_TITLE } from '../consts';
 		position: sticky;
 		top: 0;
 		z-index: 1000;
-		background: rgba(255,255,255,0.97);
+		background: color-mix(in srgb, var(--surface) 96%, transparent);
 		backdrop-filter: blur(12px);
 		-webkit-backdrop-filter: blur(12px);
-		border-bottom: 1px solid rgba(144,224,239,0.3);
+		border-bottom: 1px solid var(--border);
 		transition: box-shadow 0.3s ease;
 	}
 	header.scrolled {
@@ -89,6 +93,12 @@ import { SITE_TITLE } from '../consts';
 		justify-content: space-between;
 		gap: 1rem;
 	}
+	.header-controls {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		order: 2;
+	}
 
 	/* Logo */
 	.logo-link {
@@ -96,7 +106,7 @@ import { SITE_TITLE } from '../consts';
 		align-items: center;
 		gap: 0.65rem;
 		text-decoration: none;
-		color: var(--ocean-deep);
+		color: var(--heading-color);
 		flex-shrink: 0;
 	}
 	.logo-img {
@@ -110,7 +120,7 @@ import { SITE_TITLE } from '../consts';
 		font-family: "Playfair Display", serif;
 		font-weight: 700;
 		font-size: 1.1rem;
-		color: var(--ocean-deep);
+		color: var(--heading-color);
 		line-height: 1.2;
 	}
 
@@ -173,12 +183,15 @@ import { SITE_TITLE } from '../consts';
 		.menu-toggle {
 			display: flex;
 		}
+		.header-controls {
+			margin-left: auto;
+		}
 		nav {
 			position: absolute;
 			top: 72px;
 			left: 0;
 			right: 0;
-			background: var(--white);
+			background: var(--surface);
 			border-bottom: 1px solid var(--mist);
 			padding: 1rem 1.5rem 1.5rem;
 			display: none;
@@ -197,5 +210,10 @@ import { SITE_TITLE } from '../consts';
 			border-radius: var(--radius-sm);
 			font-size: 1rem;
 		}
+	}
+
+	@media (max-width: 480px) {
+		.header-inner { padding: 0 1rem; }
+		.logo-text { display: none; }
 	}
 </style>
