@@ -82,7 +82,7 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
 		}
 
 		await DB.prepare(
-			'INSERT INTO site_content (id, document, updated_at) VALUES (1, ?, CURRENT_TIMESTAMP) ON CONFLICT(id) DO UPDATE SET document = excluded.document, updated_at = CURRENT_TIMESTAMP',
+			'INSERT INTO site_content (id, document) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET document = excluded.document',
 		).bind(JSON.stringify(updated)).run();
 		return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
 	} catch (error) {
