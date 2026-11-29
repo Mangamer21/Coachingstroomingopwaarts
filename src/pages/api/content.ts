@@ -90,9 +90,13 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
 			return Response.json({ error: 'Controleer de ingevulde velden.' }, { status: 400 });
 		}
 
-		await DB.prepare(
-			'INSERT INTO site_content (id, document) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET document = excluded.document',
+		const result = await DB.prepare(
+			'UPDATE site_content SET document = ? WHERE id = 1',
 		).bind(JSON.stringify(updated)).run();
+		if (result.meta.changes !== 1) {
+			console.error('Unable to update website content: expected one site_content row', result.meta);
+			return Response.json({ error: 'Website-inhoud kon niet worden opgeslagen. Vernieuw de pagina en probeer opnieuw.' }, { status: 503 });
+		}
 		return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
 	} catch (error) {
 		console.error('Unable to update website content', error);
