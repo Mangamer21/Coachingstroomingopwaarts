@@ -47,7 +47,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 				<div class="hero-visual">
 					<div class="hero-logo-wrap">
 						<img
-							src="https://github.com/user-attachments/assets/22ef011f-75f5-472e-b58f-6f6fb45bf7a6"
+							src="/logo.webp"
 							alt="Coaching Stroomingopwaarts"
 							class="hero-logo"
 							width="320"
@@ -60,7 +60,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 			</div>
 			<div class="hero-wave">
 				<svg viewBox="0 0 1440 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-					<path d="M0,50 C360,100 1080,0 1440,50 L1440,100 L0,100 Z" fill="white"/>
+					<path d="M0,50 C360,100 1080,0 1440,50 L1440,100 L0,100 Z" fill="var(--page-bg)"/>
 				</svg>
 			</div>
 		</section>
@@ -109,7 +109,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 		<section class="action-banner">
 			<div class="action-inner">
 				<img
-					src="/photo-luca-teaching.png"
+					src="/photo-luca-teaching.webp"
 					data-cms-photo="teaching"
 					alt="Gian Luca Bosmans geeft zwemles"
 					class="action-photo"
@@ -167,6 +167,16 @@ import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 						</div>
 					</div>
 				</div>
+				<template id="service-card-template">
+					<article class="service-card card">
+						<div class="service-icon-wrap"><span></span></div>
+						<div class="service-body">
+							<h3></h3>
+							<p></p>
+							<a class="service-link">Meer info →</a>
+						</div>
+					</article>
+				</template>
 
 				<div class="text-center" style="margin-top:2.5rem">
 					<a href="/diensten" class="btn btn-primary">Alle diensten bekijken</a>
@@ -183,12 +193,13 @@ import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 					<div class="about-visual">
 						<div class="about-img-wrap">
 							<img
-								src="/photo-luca-standing.png"
+								src="/photo-luca-standing.webp"
 								data-cms-photo="standing"
 								alt="Gian Luca Bosmans – zwemleerkracht"
 								class="about-photo"
 								width="320"
 								height="380"
+								loading="lazy"
 							/>
 						</div>
 					</div>
@@ -253,6 +264,16 @@ import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 						<div class="testimonial-author"><div class="author-avatar">L</div><div><strong>Laura D.</strong><span>Mama van Tim & Lander</span></div></div>
 					</div>
 				</div>
+				<template id="review-template">
+					<article class="testimonial">
+						<div class="stars">★★★★★</div>
+						<p></p>
+						<div class="testimonial-author">
+							<div class="author-avatar"></div>
+							<div><strong></strong><span></span></div>
+						</div>
+					</article>
+				</template>
 			</div>
 		</section>
 
@@ -700,24 +721,41 @@ import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 		.trust-grid { grid-template-columns: repeat(2, 1fr); }
 	}
 	@media (max-width: 768px) {
+		.hero { padding-top: 2.5rem; }
 		.hero-content {
 			grid-template-columns: 1fr;
 			text-align: center;
-			padding-bottom: 4rem;
+			padding-bottom: 2.5rem;
+			gap: 1.75rem;
 		}
 		.hero-visual { order: -1; }
+		.hero-logo { width: clamp(170px, 52vw, 220px); height: clamp(170px, 52vw, 220px); }
 		.hero-lead { margin: 0 auto 2rem; }
-		.hero-actions { justify-content: center; }
+		.hero-actions {
+			flex-direction: column;
+			align-items: stretch;
+			width: min(100%, 320px);
+			margin-left: auto;
+			margin-right: auto;
+		}
+		.hero-actions .btn { text-align: center; }
 		.hero-stats { justify-content: center; }
 		.about-grid { grid-template-columns: 1fr; }
-		.about-visual { display: none; }
+		.about-visual { display: flex; justify-content: center; }
+		.about-photo { width: min(320px, 100%); height: 360px; }
 		.services-grid { grid-template-columns: 1fr; }
 		.testimonials-grid { grid-template-columns: 1fr; }
 		.trust-grid { grid-template-columns: 1fr 1fr; }
 		.cta-inner { flex-direction: column; text-align: center; }
 		.cta-actions { justify-content: center; }
+		.action-photo { height: 280px; }
+		.action-overlay { padding: 1.5rem; background: linear-gradient(to top, rgba(3,4,94,0.82), rgba(0,119,182,0.08)); }
 	}
 	@media (max-width: 480px) {
-		.trust-grid { grid-template-columns: 1fr; }
+		.trust-grid { gap: 1rem 0.75rem; }
+		.trust-item { align-items: flex-start; gap: 0.55rem; }
+		.trust-icon { font-size: 1.5rem; }
+		.trust-item strong { font-size: 0.82rem; }
+		.trust-item span { font-size: 0.72rem; }
 	}
 </style>

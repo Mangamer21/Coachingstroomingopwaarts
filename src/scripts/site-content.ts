@@ -1,8 +1,10 @@
 import type { SiteContent } from '../lib/site-content';
+import { getSitePhotoSource } from '../lib/site-photo';
 
 function renderServiceCards(services: SiteContent['services']): void {
 	const target = document.querySelector<HTMLElement>('#cms-services');
-	if (!target) return;
+	const template = document.querySelector<HTMLTemplateElement>('#service-card-template');
+	if (!target || !template) return;
 	const icons = ['🏊', '🧑', '🏆', '💧'];
 	const gradients = [
 		'linear-gradient(135deg,#caf0f8,#90e0ef)',
@@ -10,29 +12,14 @@ function renderServiceCards(services: SiteContent['services']): void {
 		'linear-gradient(135deg,#48cae4,#00b4d8)',
 	];
 	target.replaceChildren(...services.map((service, index) => {
-		const card = document.createElement('article');
-		card.className = 'service-card card';
-		const iconWrap = document.createElement('div');
-		iconWrap.className = 'service-icon-wrap';
+		const card = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+		const iconWrap = card.querySelector<HTMLElement>('.service-icon-wrap')!;
 		iconWrap.style.background = gradients[index % gradients.length];
-		const icon = document.createElement('span');
-		icon.textContent = icons[index % icons.length];
-		iconWrap.appendChild(icon);
-		const body = document.createElement('div');
-		body.className = 'service-body';
-		const title = document.createElement('h3');
-		title.textContent = service.title;
-		const description = document.createElement('p');
-		description.textContent = service.description;
-		const link = document.createElement('a');
-		link.className = 'service-link';
+		iconWrap.querySelector('span')!.textContent = icons[index % icons.length];
+		card.querySelector('h3')!.textContent = service.title;
+		card.querySelector('p')!.textContent = service.description;
+		const link = card.querySelector<HTMLAnchorElement>('.service-link')!;
 		link.href = `/diensten#${encodeURIComponent(service.id)}`;
-		link.textContent = 'Meer info →';
-		body.appendChild(title);
-		body.appendChild(description);
-		body.appendChild(link);
-		card.appendChild(iconWrap);
-		card.appendChild(body);
 		return card;
 	}));
 }
@@ -152,7 +139,9 @@ async function applySiteContent(): Promise<void> {
 
 	document.querySelectorAll<HTMLImageElement>('[data-cms-photo]').forEach((image) => {
 		const key = image.dataset.cmsPhoto;
-		if (key === 'standing' || key === 'teaching') image.src = content.photos[key];
+		if (key === 'standing' || key === 'teaching') {
+			image.src = getSitePhotoSource(key, content.photos[key]);
+		}
 	});
 
 	document.querySelectorAll<HTMLElement>('[data-cms-contact]').forEach((element) => {
@@ -204,32 +193,15 @@ async function applySiteContent(): Promise<void> {
 	});
 
 	const reviewList = document.querySelector<HTMLElement>('[data-cms-reviews]');
-	if (reviewList) {
+	const reviewTemplate = document.querySelector<HTMLTemplateElement>('#review-template');
+	if (reviewList && reviewTemplate) {
 		reviewList.replaceChildren(...content.reviews.map((review) => {
-			const card = document.createElement('article');
-			card.className = 'testimonial';
-			const stars = document.createElement('div');
-			stars.className = 'stars';
-			stars.textContent = '★'.repeat(review.rating);
-			const text = document.createElement('p');
-			text.textContent = `“${review.text}”`;
-			const author = document.createElement('div');
-			author.className = 'testimonial-author';
-			const avatar = document.createElement('div');
-			avatar.className = 'author-avatar';
-			avatar.textContent = review.name.charAt(0).toUpperCase();
-			const details = document.createElement('div');
-			const name = document.createElement('strong');
-			name.textContent = review.name;
-			const subtitle = document.createElement('span');
-			subtitle.textContent = review.subtitle;
-			details.appendChild(name);
-			details.appendChild(subtitle);
-			author.appendChild(avatar);
-			author.appendChild(details);
-			card.appendChild(stars);
-			card.appendChild(text);
-			card.appendChild(author);
+			const card = reviewTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement;
+			card.querySelector('.stars')!.textContent = '★'.repeat(review.rating);
+			card.querySelector('p')!.textContent = `“${review.text}”`;
+			card.querySelector('.author-avatar')!.textContent = review.name.charAt(0).toUpperCase();
+			card.querySelector('.testimonial-author strong')!.textContent = review.name;
+			card.querySelector('.testimonial-author span')!.textContent = review.subtitle;
 			return card;
 		}));
 	}

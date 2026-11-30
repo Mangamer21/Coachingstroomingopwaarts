@@ -141,7 +141,7 @@ import { SITE_TITLE } from '../consts';
 						<div class="admin-fields">
 							<label>Portretfoto-adres
 								<input type="text" name="standing" required maxlength="2048" />
-								<div class="photo-preview-frame"><img class="photo-preview" id="standing-preview" src="/photo-luca-standing.png" alt="Voorbeeld portretfoto" /><span>PORTRETFOTO</span></div>
+								<div class="photo-preview-frame"><img class="photo-preview" id="standing-preview" src="/photo-luca-standing.webp" alt="Voorbeeld portretfoto" /><span>PORTRETFOTO</span></div>
 								<span class="photo-upload-label">Of kies een foto vanaf je apparaat</span>
 								<input type="file" data-photo-file="standing" accept="image/jpeg,image/png,image/webp" aria-label="Kies een portretfoto" />
 								<button type="button" class="field-save section-save" data-upload-photo="standing">Foto uploaden en opslaan</button>
@@ -149,7 +149,7 @@ import { SITE_TITLE } from '../consts';
 							</label>
 							<label>Lesfoto-adres
 								<input type="text" name="teaching" required maxlength="2048" />
-								<div class="photo-preview-frame"><img class="photo-preview" id="teaching-preview" src="/photo-luca-teaching.png" alt="Voorbeeld lesfoto" /><span>LESACTIE</span></div>
+								<div class="photo-preview-frame"><img class="photo-preview" id="teaching-preview" src="/photo-luca-teaching.webp" alt="Voorbeeld lesfoto" /><span>LESACTIE</span></div>
 								<span class="photo-upload-label">Of kies een foto vanaf je apparaat</span>
 								<input type="file" data-photo-file="teaching" accept="image/jpeg,image/png,image/webp" aria-label="Kies een lesfoto" />
 								<button type="button" class="field-save section-save" data-upload-photo="teaching">Foto uploaden en opslaan</button>
@@ -426,7 +426,8 @@ import { SITE_TITLE } from '../consts';
 		})) {
 			(form.elements.namedItem(name) as HTMLInputElement).value = value;
 			if (name === 'standing' || name === 'teaching') {
-				document.querySelector<HTMLImageElement>(`#${name}-preview`)!.src = value;
+				document.querySelector<HTMLImageElement>(`#${name}-preview`)!.src =
+					value === `/photo-luca-${name}.png` ? `/photo-luca-${name}.webp` : value;
 			}
 		}
 		reviewList.replaceChildren();

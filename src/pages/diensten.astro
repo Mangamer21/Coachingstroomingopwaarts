@@ -24,7 +24,7 @@ import Footer from '../components/Footer.astro';
 			</div>
 			<div class="wave-bottom">
 				<svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-					<path d="M0,30 C480,60 960,0 1440,30 L1440,60 L0,60 Z" fill="white"/>
+					<path d="M0,30 C480,60 960,0 1440,30 L1440,60 L0,60 Z" fill="var(--page-bg)"/>
 				</svg>
 			</div>
 		</section>
@@ -32,7 +32,7 @@ import Footer from '../components/Footer.astro';
 		<!-- Teaching photo strip -->
 		<div class="teaching-strip">
 			<img
-				src="/photo-luca-teaching.png"
+				src="/photo-luca-teaching.webp"
 				data-cms-photo="teaching"
 				alt="Gian Luca Bosmans geeft zwemles"
 				class="strip-photo"
@@ -303,21 +303,21 @@ import Footer from '../components/Footer.astro';
 	.wave-bottom svg { display: block; width: 100%; }
 
 	/* Service details */
-	.detail-grid {
+	#cms-service-details :global(.detail-grid) {
 		display: grid;
 		grid-template-columns: auto 1fr;
 		gap: 3rem;
 		align-items: center;
 	}
-	.detail-grid.reverse {
+	#cms-service-details :global(.detail-grid.reverse) {
 		grid-template-columns: 1fr auto;
 	}
-	.detail-icon-col {
+	#cms-service-details :global(.detail-icon-col) {
 		display: flex;
 		justify-content: center;
 		align-items: center;
 	}
-	.big-icon {
+	#cms-service-details :global(.big-icon) {
 		width: 180px;
 		height: 180px;
 		border-radius: var(--radius-lg);
@@ -328,10 +328,10 @@ import Footer from '../components/Footer.astro';
 		flex-shrink: 0;
 		box-shadow: var(--shadow-md);
 	}
-	.detail-content h2 { margin-bottom: 1rem; }
-	.detail-content p { color: var(--text-mid); }
+	#cms-service-details :global(.detail-content h2) { margin-bottom: 1rem; }
+	#cms-service-details :global(.detail-content p) { color: var(--text-mid); }
 
-	.detail-info {
+	#cms-service-details :global(.detail-info) {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
 		gap: 1rem;
@@ -340,23 +340,23 @@ import Footer from '../components/Footer.astro';
 		padding: 1.5rem;
 		margin: 1.5rem 0;
 	}
-	.info-item {
+	#cms-service-details :global(.info-item) {
 		display: flex;
 		flex-direction: column;
 		gap: 0.2rem;
 	}
-	.info-item strong {
+	#cms-service-details :global(.info-item strong) {
 		font-size: 0.8rem;
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
 		color: var(--text-light);
 	}
-	.info-item span {
+	#cms-service-details :global(.info-item span) {
 		font-weight: 700;
 		color: var(--heading-color);
 	}
 
-	.section-divider {
+	#cms-service-details :global(.section-divider) {
 		max-width: 800px;
 		margin: 0 auto;
 	}
@@ -368,12 +368,12 @@ import Footer from '../components/Footer.astro';
 		gap: 1.5rem;
 		margin-top: 1.5rem;
 	}
-	.pricing-card {
+	#cms-pricing-cards :global(.pricing-card) {
 		padding: 2rem;
 		text-align: center;
 		position: relative;
 	}
-	.pricing-card.featured {
+	#cms-pricing-cards :global(.pricing-card.featured) {
 		border: 2px solid var(--sky);
 		transform: scale(1.03);
 	}
@@ -389,14 +389,14 @@ import Footer from '../components/Footer.astro';
 		font-size: 0.8rem;
 		font-weight: 800;
 	}
-	.pricing-top h3 { margin-bottom: 0.5rem; }
-	.price {
+	#cms-pricing-cards :global(.pricing-top h3) { margin-bottom: 0.5rem; }
+	#cms-pricing-cards :global(.price) {
 		font-size: 1.5rem;
 		font-weight: 900;
 		color: var(--ocean);
 		margin-bottom: 1.5rem;
 	}
-	.pricing-features {
+	#cms-pricing-cards :global(.pricing-features) {
 		list-style: none;
 		padding: 0;
 		margin: 0 0 2rem;
@@ -413,13 +413,13 @@ import Footer from '../components/Footer.astro';
 		.pricing-card.featured { transform: none; }
 	}
 	@media (max-width: 768px) {
-		.detail-grid,
-		.detail-grid.reverse {
+		#cms-service-details :global(.detail-grid),
+		#cms-service-details :global(.detail-grid.reverse) {
 			grid-template-columns: 1fr;
 		}
-		.detail-grid.reverse .detail-content { order: 1; }
-		.detail-grid.reverse .detail-icon-col { order: 2; }
-		.big-icon { width: 120px; height: 120px; font-size: 3.5rem; }
-		.detail-info { grid-template-columns: 1fr; }
+		#cms-service-details :global(.detail-grid.reverse .detail-content) { order: 1; }
+		#cms-service-details :global(.detail-grid.reverse .detail-icon-col) { order: 2; }
+		#cms-service-details :global(.big-icon) { width: 120px; height: 120px; font-size: 3.5rem; }
+		#cms-service-details :global(.detail-info) { grid-template-columns: 1fr; }
 	}
 </style>
