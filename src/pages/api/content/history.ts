@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { hasAdminSession } from '../../../lib/admin-session';
-import { isSiteContent, maxContentHistory, readSiteContentSnapshot, type SiteContentSnapshot } from '../../../lib/site-content';
+import { createSiteMediaPruneStatement, isSiteContent, maxContentHistory, readSiteContentSnapshot, type SiteContentSnapshot } from '../../../lib/site-content';
 
 export const prerender = false;
 
@@ -70,6 +70,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			DB.prepare(
 				'DELETE FROM site_content_history WHERE id >= ? AND EXISTS (SELECT 1 FROM site_content_history WHERE id = ?) AND EXISTS (SELECT 1 FROM site_content WHERE id = 1 AND document = ?)',
 			).bind(body.id, body.id, restoredDocument),
+			createSiteMediaPruneStatement(DB, restoredDocument),
 		]);
 		if (results[0].meta.changes !== 1) {
 			return Response.json({ error: 'De website is ondertussen gewijzigd. Vernieuw de pagina en probeer opnieuw.' }, { status: 409 });

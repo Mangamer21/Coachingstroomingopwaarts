@@ -137,7 +137,7 @@ import { SITE_TITLE } from '../consts';
 							<div><h2>Foto's</h2><p class="section-description">Kies de beelden die jouw verhaal vertellen.</p></div>
 							<span class="section-state" data-save-state="photos">Opgeslagen</span>
 						</div>
-						<p class="admin-hint">Upload een JPG-, PNG- of WebP-foto van maximaal 8 MB, of gebruik een afbeeldingsadres.</p>
+						<p class="admin-hint">Upload een JPG-, PNG- of WebP-foto van maximaal 8 MB. De foto wordt automatisch verkleind opgeslagen.</p>
 						<div class="admin-fields">
 							<label>Portretfoto-adres
 								<input type="text" name="standing" required maxlength="2048" />
@@ -445,6 +445,40 @@ import { SITE_TITLE } from '../consts';
 	}
 
 	const photoObjectUrls = new Map<string, string>();
+	const maxSourcePhotoBytes = 8 * 1024 * 1024;
+	const maxStoredPhotoBytes = 1024 * 1024;
+
+	async function compressPhoto(file: File): Promise<Blob> {
+		if (file.size > maxSourcePhotoBytes) {
+			throw new Error('Kies een foto kleiner dan 8 MB.');
+		}
+
+		const image = await createImageBitmap(file);
+		try {
+			const canvas = document.createElement('canvas');
+			const context = canvas.getContext('2d');
+			if (!context) throw new Error('De foto kan niet worden verkleind in deze browser.');
+
+			let scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+			for (let resizeAttempt = 0; resizeAttempt < 5; resizeAttempt++, scale *= 0.8) {
+				canvas.width = Math.max(1, Math.round(image.width * scale));
+				canvas.height = Math.max(1, Math.round(image.height * scale));
+				context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+				for (const type of ['image/webp', 'image/jpeg'] as const) {
+					for (const quality of [0.82, 0.72, 0.62, 0.52]) {
+						const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+						if (!blob) throw new Error('De foto kan niet worden verkleind.');
+						if (blob.type === type && blob.size <= maxStoredPhotoBytes) return blob;
+					}
+				}
+			}
+			throw new Error('Deze foto blijft te groot na verkleinen. Kies een andere foto.');
+		} finally {
+			image.close();
+		}
+	}
+
 	document.querySelectorAll<HTMLInputElement>('[data-photo-file]').forEach((input) => {
 		input.addEventListener('change', () => {
 			const name = input.dataset.photoFile;
@@ -472,12 +506,13 @@ import { SITE_TITLE } from '../consts';
 			}
 
 			setSavingControls(true);
-			status.textContent = 'Foto uploaden en opslaan…';
+			status.textContent = 'Foto verkleinen en opslaan…';
 			status.dataset.state = '';
 			try {
+				const compressedPhoto = await compressPhoto(file);
 				const formData = new FormData();
 				formData.set('field', name);
-				formData.set('file', file);
+				formData.set('file', compressedPhoto, compressedPhoto.type === 'image/jpeg' ? 'photo.jpg' : 'photo.webp');
 				const response = await fetch('/api/photos/upload', { method: 'POST', body: formData });
 				const result = await response.json();
 				if (!response.ok || typeof result.url !== 'string') {

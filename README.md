@@ -65,7 +65,7 @@ This theme is based off of the lovely [Bear Blog](https://github.com/HermanMarti
 
 ## Websitebeheer
 
-De beheeromgeving staat op `/login` en `/admin`. Beheerders kunnen daar contactgegevens, diensten en tarieven, reviews en foto's aanpassen en elk onderdeel apart opslaan. Foto's kunnen verwijzen naar een bestaande afbeelding in `public/` (bijvoorbeeld `/mijn-foto.jpg`) of naar een HTTPS-afbeelding. JPG-, PNG- en WebP-bestanden tot 8 MB kunnen ook vanaf een telefoon of computer worden geüpload. Opgeslagen wijzigingen worden direct gepubliceerd; de beheeromgeving toont eerdere versies die je kunt terugzetten.
+De beheeromgeving staat op `/login` en `/admin`. Beheerders kunnen daar contactgegevens, diensten en tarieven, reviews en foto's aanpassen en elk onderdeel apart opslaan. Foto's kunnen verwijzen naar een bestaande afbeelding in `public/` (bijvoorbeeld `/mijn-foto.jpg`) of naar een HTTPS-afbeelding. JPG-, PNG- en WebP-bestanden tot 8 MB kunnen vanaf een telefoon of computer worden geüpload; ze worden automatisch verkleind tot maximaal 1 MB en in de bestaande D1-database opgeslagen. Opgeslagen wijzigingen worden direct gepubliceerd; de beheeromgeving toont eerdere versies die je kunt terugzetten.
 
 De inhoud wordt voor alle bezoekers opgeslagen in Cloudflare D1. Maak voor productie een database en vervang in `wrangler.json` de voorbeeldwaarde `database_id` door de ID die Wrangler teruggeeft:
 
@@ -90,11 +90,10 @@ Gebruik een uniek, sterk wachtwoord voor `ADMIN_PASSWORD` en een aparte lange, w
 Na het samenvoegen van de workflow naar `main` kun je deployen vanaf de GitHub-website:
 
 1. Maak in Cloudflare onder **Storage & databases → D1 SQL Database** een database met de naam `coachingstroomopwaarts-content`. Bewaar de database-ID en account-ID.
-2. Open **Storage & databases → R2 object storage**. Als R2 nog niet is ingeschakeld, schakel het daar eerst in en voltooi de setup. Maak daarna een bucket met de naam `coachingstroomopwaarts-media`.
-3. Maak in Cloudflare onder **My Profile → API Tokens** een token met **Account → Workers Scripts → Edit**, **Account → D1 → Edit**, **Account → Workers R2 Storage → Edit** en **Account → Account Settings → Read**.
-4. Open in GitHub **Settings → Secrets and variables → Actions**. Voeg als repository variables `CLOUDFLARE_ACCOUNT_ID` en `CLOUDFLARE_D1_DATABASE_ID` toe. Voeg als repository secrets `CLOUDFLARE_API_TOKEN`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` en `ADMIN_SESSION_SECRET` toe.
-5. Open **Actions → Deploy to Cloudflare → Run workflow**.
+2. Maak in Cloudflare onder **My Profile → API Tokens** een token met **Account → Workers Scripts → Edit**, **Account → D1 → Edit** en **Account → Account Settings → Read**.
+3. Open in GitHub **Settings → Secrets and variables → Actions**. Voeg als repository variables `CLOUDFLARE_ACCOUNT_ID` en `CLOUDFLARE_D1_DATABASE_ID` toe. Voeg als repository secrets `CLOUDFLARE_API_TOKEN`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` en `ADMIN_SESSION_SECRET` toe.
+4. Open **Actions → Deploy to Cloudflare → Run workflow**.
 
-De workflow controleert eerst of de R2-bucket bestaat, voert daarna de D1-migraties uit, bouwt en publiceert de website en stelt de admin-inloggegevens in. Deel API-tokens of wachtwoorden niet in issues, pull requests of chat.
+De workflow voert de D1-migraties uit, bouwt en publiceert de website en stelt de admin-inloggegevens in. Er is geen R2-bucket of aparte opslagdienst nodig. Deel API-tokens of wachtwoorden niet in issues, pull requests of chat.
 
 Als `/login` de melding **"Beheerderslogin is nog niet ingesteld"** toont, ontbreken een of meer runtime secrets op de productie-Worker. Open in Cloudflare **Workers & Pages → coachingstroomopwaarts → Settings → Variables and Secrets** en stel `ADMIN_USERNAME`, `ADMIN_PASSWORD` en `ADMIN_SESSION_SECRET` opnieuw in als secrets voor **Production**. Sla de wijzigingen op en probeer daarna opnieuw in te loggen.
