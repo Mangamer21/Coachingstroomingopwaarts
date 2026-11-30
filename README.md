@@ -65,7 +65,7 @@ This theme is based off of the lovely [Bear Blog](https://github.com/HermanMarti
 
 ## Websitebeheer
 
-De beheeromgeving staat op `/login` en `/admin`. Beheerders kunnen daar contactgegevens, diensten en tarieven, reviews en foto-adressen aanpassen en elk onderdeel apart opslaan. Foto's kunnen verwijzen naar een bestaande afbeelding in `public/` (bijvoorbeeld `/mijn-foto.jpg`) of naar een HTTPS-afbeelding; het uploaden van bestanden is niet ingeschakeld.
+De beheeromgeving staat op `/login` en `/admin`. Beheerders kunnen daar contactgegevens, diensten en tarieven, reviews en foto's aanpassen en elk onderdeel apart opslaan. Foto's kunnen verwijzen naar een bestaande afbeelding in `public/` (bijvoorbeeld `/mijn-foto.jpg`) of naar een HTTPS-afbeelding. JPG-, PNG- en WebP-bestanden tot 8 MB kunnen vanaf een telefoon of computer worden geüpload; ze worden automatisch verkleind tot maximaal 1 MB en in de bestaande D1-database opgeslagen. Opgeslagen wijzigingen worden direct gepubliceerd; de beheeromgeving toont eerdere versies die je kunt terugzetten.
 
 De inhoud wordt voor alle bezoekers opgeslagen in Cloudflare D1. Maak voor productie een database en vervang in `wrangler.json` de voorbeeldwaarde `database_id` door de ID die Wrangler teruggeeft:
 
@@ -94,6 +94,6 @@ Na het samenvoegen van de workflow naar `main` kun je deployen vanaf de GitHub-w
 3. Open in GitHub **Settings → Secrets and variables → Actions**. Voeg als repository variables `CLOUDFLARE_ACCOUNT_ID` en `CLOUDFLARE_D1_DATABASE_ID` toe. Voeg als repository secrets `CLOUDFLARE_API_TOKEN`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` en `ADMIN_SESSION_SECRET` toe.
 4. Open **Actions → Deploy to Cloudflare → Run workflow**.
 
-De workflow voert de D1-migratie uit, bouwt en publiceert de website en stelt daarna de admin-inloggegevens in. Deel API-tokens of wachtwoorden niet in issues, pull requests of chat.
+De workflow voert de D1-migraties uit, bouwt en publiceert de website en stelt de admin-inloggegevens in. Er is geen R2-bucket of aparte opslagdienst nodig. Deel API-tokens of wachtwoorden niet in issues, pull requests of chat.
 
 Als `/login` de melding **"Beheerderslogin is nog niet ingesteld"** toont, ontbreken een of meer runtime secrets op de productie-Worker. Open in Cloudflare **Workers & Pages → coachingstroomopwaarts → Settings → Variables and Secrets** en stel `ADMIN_USERNAME`, `ADMIN_PASSWORD` en `ADMIN_SESSION_SECRET` opnieuw in als secrets voor **Production**. Sla de wijzigingen op en probeer daarna opnieuw in te loggen.

@@ -21,7 +21,7 @@ import { SITE_TITLE } from '../consts';
 						<p>Werk je contactgegevens, diensten, foto's en reviews bij.</p>
 					</div>
 					<div class="admin-hero-actions">
-						<a class="preview-link" href="/" target="_blank" rel="noreferrer">Bekijk website <span aria-hidden="true">↗</span></a>
+						<a class="preview-link" href="/" target="_blank" rel="noreferrer">Bekijk live website <span aria-hidden="true">↗</span></a>
 						<button type="button" class="logout-button" id="logout-button">Uitloggen</button>
 					</div>
 				</header>
@@ -63,6 +63,19 @@ import { SITE_TITLE } from '../consts';
 							<div class="save-hint"><span class="save-hint-dot"></span> Sla alleen het aangepaste veld op</div>
 						</div>
 						<div id="admin-status" class="admin-status" role="status" aria-live="polite"></div>
+						<section class="admin-card card history-card" aria-labelledby="history-title">
+							<div class="history-heading">
+								<div><h2 id="history-title">Wijzigingsgeschiedenis</h2><p class="section-description">Zet een eerdere versie terug. De laatste 20 wijzigingen worden bewaard.</p></div>
+							</div>
+							<p id="history-empty" class="admin-hint">Er zijn nog geen eerdere wijzigingen.</p>
+							<div id="history-list" class="history-list" aria-live="polite"></div>
+							<template id="history-template">
+								<div class="history-entry">
+									<div><strong data-history-section></strong><time data-history-time></time></div>
+									<button type="button" class="field-save" data-restore-history>Terugzetten</button>
+								</div>
+							</template>
+						</section>
 						<form id="content-form" class="admin-form">
 					<section class="admin-card card" id="contact" data-edit-scope="contact">
 						<div class="section-title-row">
@@ -124,20 +137,26 @@ import { SITE_TITLE } from '../consts';
 							<div><h2>Foto's</h2><p class="section-description">Kies de beelden die jouw verhaal vertellen.</p></div>
 							<span class="section-state" data-save-state="photos">Opgeslagen</span>
 						</div>
-						<p class="admin-hint">Gebruik een afbeeldingsadres dat begint met https://, of een pad zoals /mijn-foto.jpg.</p>
+						<p class="admin-hint">Upload een JPG-, PNG- of WebP-foto van maximaal 8 MB. De foto wordt automatisch verkleind opgeslagen.</p>
 						<div class="admin-fields">
 							<label>Portretfoto-adres
 								<input type="text" name="standing" required maxlength="2048" />
 								<div class="photo-preview-frame"><img class="photo-preview" id="standing-preview" src="/photo-luca-standing.png" alt="Voorbeeld portretfoto" /><span>PORTRETFOTO</span></div>
+								<span class="photo-upload-label">Of kies een foto vanaf je apparaat</span>
+								<input type="file" data-photo-file="standing" accept="image/jpeg,image/png,image/webp" aria-label="Kies een portretfoto" />
+								<button type="button" class="field-save section-save" data-upload-photo="standing">Foto uploaden en opslaan</button>
 								<button type="button" class="field-save section-save" data-save-photo="standing">Portretfoto opslaan</button>
 							</label>
 							<label>Lesfoto-adres
 								<input type="text" name="teaching" required maxlength="2048" />
 								<div class="photo-preview-frame"><img class="photo-preview" id="teaching-preview" src="/photo-luca-teaching.png" alt="Voorbeeld lesfoto" /><span>LESACTIE</span></div>
+								<span class="photo-upload-label">Of kies een foto vanaf je apparaat</span>
+								<input type="file" data-photo-file="teaching" accept="image/jpeg,image/png,image/webp" aria-label="Kies een lesfoto" />
+								<button type="button" class="field-save section-save" data-upload-photo="teaching">Foto uploaden en opslaan</button>
 								<button type="button" class="field-save section-save" data-save-photo="teaching">Lesfoto opslaan</button>
 							</label>
 						</div>
-						<div class="section-footer"><span>Ondersteund: HTTPS-link of afbeelding in de website.</span></div>
+						<div class="section-footer"><span>Je kunt de opgeslagen foto bekijken via ‘Bekijk live website’.</span></div>
 					</section>
 
 					<section class="admin-card card" id="reviews">
@@ -176,13 +195,36 @@ import { SITE_TITLE } from '../consts';
 </html>
 
 <script>
-	import type { SiteContent } from '../lib/site-content';
+	import { maxServices, type SiteContent } from '../lib/site-content';
 
 	const form = document.querySelector<HTMLFormElement>('#content-form')!;
 	const status = document.querySelector<HTMLElement>('#admin-status')!;
 	const reviewList = document.querySelector<HTMLElement>('#review-list')!;
 	const serviceList = document.querySelector<HTMLElement>('#service-list')!;
+	const historyList = document.querySelector<HTMLElement>('#history-list')!;
+	const historyEmpty = document.querySelector<HTMLElement>('#history-empty')!;
 	let content: SiteContent | undefined;
+
+	const historySectionNames: Record<string, string> = {
+		contact: 'Contactgegevens',
+		photos: "Foto's",
+		reviews: 'Reviews',
+		services: 'Diensten en prijzen',
+	};
+
+	function setSavingControls(disabled: boolean): void {
+		document.querySelectorAll<HTMLButtonElement>(
+			'.section-save, .review-save, .review-delete, [data-service-move], [data-service-delete], [data-upload-photo], [data-restore-history], #add-service, #add-review',
+		).forEach((button) => { button.disabled = disabled; });
+		if (!disabled) {
+			const services = [...serviceList.querySelectorAll<HTMLElement>('[data-service-id]')];
+			services.forEach((service, index) => {
+				service.querySelector<HTMLButtonElement>('[data-service-move="up"]')!.disabled = index === 0;
+				service.querySelector<HTMLButtonElement>('[data-service-move="down"]')!.disabled = index === services.length - 1;
+			});
+			(document.querySelector<HTMLButtonElement>('#add-service')!).disabled = services.length >= maxServices;
+		}
+	}
 
 	function setSectionState(scope: string, state: 'saved' | 'dirty' | 'error'): void {
 		const indicator = document.querySelector<HTMLElement>(`[data-save-state="${scope}"]`);
@@ -209,10 +251,7 @@ import { SITE_TITLE } from '../consts';
 
 		status.textContent = '';
 		status.dataset.state = '';
-		const saveButtons = document.querySelectorAll<HTMLButtonElement>(
-			'.section-save, .review-save, .review-delete, [data-service-move], [data-service-delete], #add-service',
-		);
-		saveButtons.forEach((saveButton) => { saveButton.disabled = true; });
+		setSavingControls(true);
 		try {
 			const indicator = document.querySelector<HTMLElement>(`[data-save-state="${scope}"]`);
 			if (indicator) {
@@ -229,6 +268,7 @@ import { SITE_TITLE } from '../consts';
 			status.textContent = 'Opgeslagen. Deze wijzigingen zijn nu zichtbaar op de website.';
 			status.dataset.state = 'success';
 			setSectionState(scope, 'saved');
+			void loadHistory();
 			return true;
 		} catch (error) {
 			status.textContent = error instanceof Error ? error.message : 'Opslaan is mislukt.';
@@ -236,9 +276,74 @@ import { SITE_TITLE } from '../consts';
 			setSectionState(scope, 'error');
 			return false;
 		} finally {
-			saveButtons.forEach((saveButton) => { saveButton.disabled = false; });
+			setSavingControls(false);
 		}
 	}
+
+	async function loadHistory(): Promise<void> {
+		try {
+			const response = await fetch('/api/content/history');
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.error ?? 'De wijzigingsgeschiedenis kon niet worden geladen.');
+			if (!Array.isArray(result)) throw new Error('De wijzigingsgeschiedenis heeft een ongeldig formaat.');
+
+			const template = document.querySelector<HTMLTemplateElement>('#history-template')!;
+			historyList.replaceChildren();
+			for (const version of result as { id: number; section: string; created_at: string }[]) {
+				const entry = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+				entry.querySelector<HTMLElement>('[data-history-section]')!.textContent =
+					`Voor wijziging: ${historySectionNames[version.section] ?? 'Website-inhoud'}`;
+				const time = entry.querySelector<HTMLTimeElement>('[data-history-time]')!;
+				time.dateTime = version.created_at;
+				const date = new Date(version.created_at);
+				time.textContent = Number.isNaN(date.getTime())
+					? 'Tijdstip onbekend'
+					: date.toLocaleString('nl-BE', { dateStyle: 'medium', timeStyle: 'short' });
+				entry.querySelector<HTMLButtonElement>('[data-restore-history]')!.dataset.versionId = String(version.id);
+				historyList.append(entry);
+			}
+			historyEmpty.hidden = result.length > 0;
+			historyEmpty.textContent = 'Er zijn nog geen eerdere wijzigingen.';
+		} catch (error) {
+			console.error('Unable to load website change history', error);
+			historyList.replaceChildren();
+			historyEmpty.hidden = false;
+			historyEmpty.textContent = error instanceof Error ? error.message : 'De wijzigingsgeschiedenis kon niet worden geladen.';
+		}
+	}
+
+	async function restoreVersion(button: HTMLButtonElement): Promise<void> {
+		const id = Number(button.dataset.versionId);
+		if (!Number.isSafeInteger(id) || id < 1) return;
+		if (!window.confirm('Deze eerdere versie vervangt de huidige website-inhoud. Wil je doorgaan?')) return;
+
+		setSavingControls(true);
+		status.textContent = 'Vorige versie terugzetten…';
+		status.dataset.state = '';
+		try {
+			const response = await fetch('/api/content/history', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ id }),
+			});
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.error ?? 'De vorige versie kon niet worden teruggezet.');
+			status.textContent = 'Vorige versie teruggezet.';
+			status.dataset.state = 'success';
+			window.setTimeout(() => window.location.reload(), 500);
+		} catch (error) {
+			status.textContent = error instanceof Error ? error.message : 'De vorige versie kon niet worden teruggezet.';
+			status.dataset.state = 'error';
+			setSavingControls(false);
+		}
+	}
+
+	historyList.addEventListener('click', (event) => {
+		const target = event.target;
+		if (!(target instanceof Element)) return;
+		const button = target.closest<HTMLButtonElement>('[data-restore-history]');
+		if (button) void restoreVersion(button);
+	});
 
 	form.addEventListener('input', (event) => {
 		const target = event.target;
@@ -338,6 +443,101 @@ import { SITE_TITLE } from '../consts';
 			document.querySelector<HTMLImageElement>(`#${name}-preview`)!.src = input.value;
 		});
 	}
+
+	const photoObjectUrls = new Map<string, string>();
+	const maxSourcePhotoBytes = 8 * 1024 * 1024;
+	const maxStoredPhotoBytes = 1024 * 1024;
+
+	async function compressPhoto(file: File): Promise<Blob> {
+		if (file.size > maxSourcePhotoBytes) {
+			throw new Error('Kies een foto kleiner dan 8 MB.');
+		}
+
+		const image = await createImageBitmap(file);
+		try {
+			const canvas = document.createElement('canvas');
+			const context = canvas.getContext('2d');
+			if (!context) throw new Error('De foto kan niet worden verkleind in deze browser.');
+
+			let scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+			for (let resizeAttempt = 0; resizeAttempt < 5; resizeAttempt++, scale *= 0.8) {
+				canvas.width = Math.max(1, Math.round(image.width * scale));
+				canvas.height = Math.max(1, Math.round(image.height * scale));
+				context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+				for (const type of ['image/webp', 'image/jpeg'] as const) {
+					for (const quality of [0.82, 0.72, 0.62, 0.52]) {
+						const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+						if (!blob) throw new Error('De foto kan niet worden verkleind.');
+						if (blob.type === type && blob.size <= maxStoredPhotoBytes) return blob;
+					}
+				}
+			}
+			throw new Error('Deze foto blijft te groot na verkleinen. Kies een andere foto.');
+		} finally {
+			image.close();
+		}
+	}
+
+	document.querySelectorAll<HTMLInputElement>('[data-photo-file]').forEach((input) => {
+		input.addEventListener('change', () => {
+			const name = input.dataset.photoFile;
+			const file = input.files?.[0];
+			if ((name !== 'standing' && name !== 'teaching') || !file) return;
+			const previousUrl = photoObjectUrls.get(name);
+			if (previousUrl) URL.revokeObjectURL(previousUrl);
+			const localUrl = URL.createObjectURL(file);
+			photoObjectUrls.set(name, localUrl);
+			document.querySelector<HTMLImageElement>(`#${name}-preview`)!.src = localUrl;
+			setSectionState('photos', 'dirty');
+		});
+	});
+
+	document.querySelectorAll<HTMLButtonElement>('[data-upload-photo]').forEach((button) => {
+		button.addEventListener('click', async () => {
+			const name = button.dataset.uploadPhoto;
+			if ((name !== 'standing' && name !== 'teaching') || !content) return;
+			const fileInput = form.querySelector<HTMLInputElement>(`[data-photo-file="${name}"]`)!;
+			const file = fileInput.files?.[0];
+			if (!file) {
+				status.textContent = 'Kies eerst een foto vanaf je apparaat.';
+				status.dataset.state = 'error';
+				return;
+			}
+
+			setSavingControls(true);
+			status.textContent = 'Foto verkleinen en opslaan…';
+			status.dataset.state = '';
+			try {
+				const compressedPhoto = await compressPhoto(file);
+				const formData = new FormData();
+				formData.set('field', name);
+				formData.set('file', compressedPhoto, compressedPhoto.type === 'image/jpeg' ? 'photo.jpg' : 'photo.webp');
+				const response = await fetch('/api/photos/upload', { method: 'POST', body: formData });
+				const result = await response.json();
+				if (!response.ok || typeof result.url !== 'string') {
+					throw new Error(result.error ?? 'De foto kon niet worden opgeslagen.');
+				}
+				(form.elements.namedItem(name) as HTMLInputElement).value = result.url;
+				document.querySelector<HTMLImageElement>(`#${name}-preview`)!.src = result.url;
+				content.photos[name] = result.url;
+				fileInput.value = '';
+				const localUrl = photoObjectUrls.get(name);
+				if (localUrl) URL.revokeObjectURL(localUrl);
+				photoObjectUrls.delete(name);
+				status.textContent = 'Foto opgeslagen en meteen zichtbaar op de website.';
+				status.dataset.state = 'success';
+				setSectionState('photos', 'saved');
+				void loadHistory();
+			} catch (error) {
+				status.textContent = error instanceof Error ? error.message : 'De foto kon niet worden opgeslagen.';
+				status.dataset.state = 'error';
+				setSectionState('photos', 'error');
+			} finally {
+				setSavingControls(false);
+			}
+		});
+	});
 
 	document.querySelector('#add-review')!.addEventListener('click', () => {
 		if (reviewList.children.length >= 20) {
@@ -519,7 +719,7 @@ import { SITE_TITLE } from '../consts';
 		});
 	});
 
-	loadContent().catch((error: unknown) => {
+	loadContent().then(loadHistory).catch((error: unknown) => {
 		status.textContent = error instanceof Error ? error.message : 'Website-inhoud kon niet worden geladen.';
 		status.dataset.state = 'error';
 	});
@@ -790,6 +990,26 @@ import { SITE_TITLE } from '../consts';
 	.admin-status:not(:empty) { padding: 0.75rem 0.9rem; border: 1px solid var(--border); background: var(--surface-alt); }
 	.admin-status[data-state="success"] { color: #12663b; border-color: #b7e5c4; background: #eaf8ef; }
 	.admin-status[data-state="error"] { color: #a12622; border-color: #f0c7c4; background: #fff0ef; }
+	.history-card { margin-bottom: 1rem; }
+	.history-heading { margin-bottom: 0.8rem; }
+	.history-heading h2 { margin: 0; color: var(--heading-color); font-family: "Nunito", sans-serif; font-size: 1rem; font-weight: 900; }
+	.history-list { display: grid; gap: 0.5rem; }
+	.history-entry {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+		padding: 0.7rem 0.8rem;
+		border: 1px solid var(--border);
+		border-radius: 9px;
+		background: var(--surface-alt);
+	}
+	.history-entry > div { display: grid; gap: 0.15rem; min-width: 0; }
+	.history-entry strong { color: var(--text-mid); font-size: 0.76rem; }
+	.history-entry time { color: var(--text-light); font-size: 0.7rem; }
+	.history-entry button { flex: 0 0 auto; }
+	.photo-upload-label { margin-top: 0.3rem; color: var(--text-light); font-size: 0.72rem; }
+	.admin-fields input[type="file"] { padding: 0.55rem; font-size: 0.75rem; }
 	@media (max-width: 900px) {
 		.admin-layout { grid-template-columns: minmax(0, 1fr); }
 		.admin-sidebar { top: auto; }
@@ -809,6 +1029,8 @@ import { SITE_TITLE } from '../consts';
 		.stat-card strong { font-size: 1.1rem; }
 		.admin-content-heading { align-items: flex-start; flex-direction: column; }
 		.admin-card { padding: 1rem; }
+		.history-entry { align-items: flex-start; flex-direction: column; }
+		.history-entry button { width: 100%; }
 		.section-title-row { align-items: flex-start; }
 		.section-title-row > .section-state { margin-left: auto; }
 		.service-edit-grid, .review-edit-list { grid-template-columns: 1fr; }
